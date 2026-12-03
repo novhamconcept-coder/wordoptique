@@ -1,8 +1,10 @@
+import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import {
   createMemoryHistory,
   createRootRoute,
+  createRootRouteWithContext,
   createRoute,
   createRouter,
   RouterProvider,
@@ -34,6 +36,7 @@ import {
   StickyMobileActionBar,
   WhatsAppButton,
 } from "@/components/site-shell";
+import { RootComponent } from "@/routes/__root";
 import { AgadirLandingPage } from "@/routes/fournisseur-lentilles-agadir";
 import { CasablancaLandingPage } from "@/routes/fournisseur-lentilles-casablanca";
 import { MarrakechLandingPage } from "@/routes/fournisseur-lentilles-marrakech";
@@ -201,9 +204,13 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
 
     const footerContactHeading = screen.getByRole("heading", { name: "Contact" });
     const footerContactAddress = footerContactHeading.parentElement?.querySelector("address");
-    expect(footerContactAddress?.textContent).toContain("Fès, Maroc");
+    expect(footerContactAddress?.textContent).toContain("Siège social : Fès, Maroc");
+    expect(footerContactAddress?.textContent).not.toContain("Casablanca");
+    expect(footerContactAddress?.textContent).toContain("Siège :");
+    expect(footerContactAddress?.textContent).toContain("Gérant :");
     expect(footerContactAddress?.querySelector('a[href="tel:+212535657498"]')).not.toBeNull();
     expect(footerContactAddress?.querySelector('a[href="tel:+212535657914"]')).not.toBeNull();
+    expect(footerContactAddress?.querySelector('a[href="tel:+212679613653"]')).not.toBeNull();
     const footerWhatsAppLink = footerContactAddress?.querySelector(
       `a[href="${WHATSAPP_LINKS.contact}"]`,
     );
@@ -224,6 +231,7 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     const headerEl = headerLogo?.closest("header");
     expect(headerEl?.className).toContain("fixed");
     expect(headerEl?.className).toContain("bg-white");
+    expect(headerEl?.className).toContain("shadow-");
     expect(headerEl?.textContent).not.toContain(WHATSAPP_MICRO_COPY);
 
     const headerPhoneLink = headerEl?.querySelector(`a[href="${CONTACT_PHONE_HREF}"]`);
@@ -258,7 +266,19 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(heroImg).toHaveAttribute("loading", "lazy");
     expect(heroImg.closest(".hero-image-reveal")).not.toBeNull();
 
-    expect(screen.getByText("Stock réel à Fès · Livraison 24-48h au Maroc")).toBeInTheDocument();
+    const heroHeading = screen.getByRole("heading", {
+      level: 1,
+      name: "Distributeur B2B de lentilles de contact au Maroc",
+    });
+    expect(heroHeading.className).toContain("md:text-[40px]");
+    expect(heroHeading.className).toContain("mb-6");
+
+    const stockProof = screen.getByText("Stock réel à Fès · Livraison 24-48h au Maroc");
+    expect(stockProof).toBeInTheDocument();
+    expect(stockProof.closest("li")?.className).toContain("text-[14px]");
+    expect(stockProof.closest("li")?.className).toContain("text-[#475467]");
+    expect(stockProof.closest("ul")?.className).toContain("flex-col");
+    expect(stockProof.closest("ul")?.className).not.toContain("sm:flex-row");
 
     expect(
       screen.getByRole("heading", { level: 2, name: "Nos marques et partenaires" }),
@@ -266,9 +286,9 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(
       screen.getByRole("heading", { level: 3, name: "Nos marques exclusives" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Energy Lens")).toBeInTheDocument();
-    expect(screen.getByText("Aqua Light HM")).toBeInTheDocument();
-    expect(screen.getByText("Oté")).toBeInTheDocument();
+    expect(screen.getAllByText("Energy Lens").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText("Aqua Light HM").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText("Oté").length).toBeGreaterThanOrEqual(2);
     expect(
       screen.getByRole("heading", { level: 3, name: "Nos marques partenaires" }),
     ).toBeInTheDocument();
@@ -288,6 +308,21 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(screen.getByText("Produits d'entretien")).toBeInTheDocument();
     expect(screen.getByText("Matériel de diagnostic")).toBeInTheDocument();
 
+    const proCatalogSection = container.querySelector("#catalogue-professionnel");
+    expect(proCatalogSection?.textContent).toContain("Energy Lens");
+    expect(proCatalogSection?.textContent).toContain("Aqua Light HM");
+    expect(proCatalogSection?.textContent).toContain("Oté");
+    expect(proCatalogSection?.textContent).not.toContain("Alcon");
+    expect(proCatalogSection?.textContent).not.toContain("CooperVision");
+    expect(proCatalogSection?.textContent).not.toContain("Bausch + Lomb");
+
+    const qualityImg = screen.getByAltText(
+      "Boîte Aqua Light HM avec numéro de lot, date de péremption et marquage CE vérifiés",
+    );
+    expect(qualityImg).toHaveAttribute("src", "/produit.png");
+    expect(qualityImg).toHaveAttribute("loading", "lazy");
+    expect(qualityImg.className).toContain("hover:scale-[1.03]");
+
     expect(screen.getByText("Un stock réel, à Fès")).toBeInTheDocument();
     const depotImg = screen.getByAltText("Photo : dépôt WordOptique à Fès");
     expect(depotImg).toHaveAttribute("src", expect.stringContaining("images.unsplash.com"));
@@ -296,14 +331,12 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(depotImg.className).toContain("hover:scale-[1.03]");
     expect(depotImg.className).toContain("duration-300");
 
-    const karimImg = screen.getByAltText(
-      "Karim, responsable des comptes opticiens chez WordOptique",
-    );
-    expect(karimImg).toHaveAttribute("src", expect.stringContaining("images.unsplash.com"));
-    expect(karimImg).toHaveAttribute("loading", "lazy");
-    expect(karimImg.parentElement?.className).toContain("rounded-full");
-    expect(karimImg.parentElement?.className).toContain("border-[#00A99D]");
-    expect(karimImg.className).toContain("hover:scale-[1.03]");
+    const imadAvatar = screen.getByRole("img", {
+      name: "Imad, responsable des comptes opticiens chez WordOptique",
+    });
+    expect(imadAvatar.parentElement?.className).toContain("rounded-full");
+    expect(imadAvatar.parentElement?.className).toContain("border-[#00A99D]");
+    expect(imadAvatar.className).toContain("group-hover:scale-[1.03]");
 
     expect(container.querySelector(".whatsapp-pulse-icon")).not.toBeNull();
     expect(container.querySelectorAll("[data-reveal-step]").length).toBe(3);
@@ -886,5 +919,136 @@ describe("ContactPage (CHANGE 6)", () => {
       bestTime: "Soir",
     });
     expect(invalid.success).toBe(false);
+  });
+});
+
+describe("Client-side navigation scroll reveal", () => {
+  it("reveals all [data-reveal] sections after clicking navigation links without refreshing", async () => {
+    const observedElements = new Set<Element>();
+    class MockIntersectionObserver implements IntersectionObserver {
+      readonly root = null;
+      readonly rootMargin = "";
+      readonly thresholds = [0.01];
+      private callback: IntersectionObserverCallback;
+
+      constructor(callback: IntersectionObserverCallback) {
+        this.callback = callback;
+      }
+
+      observe(target: Element) {
+        observedElements.add(target);
+        this.callback(
+          [
+            {
+              target,
+              isIntersecting: true,
+              intersectionRatio: 1,
+              boundingClientRect: target.getBoundingClientRect(),
+              intersectionRect: target.getBoundingClientRect(),
+              rootBounds: null,
+              time: Date.now(),
+            },
+          ],
+          this,
+        );
+      }
+
+      unobserve(target: Element) {
+        observedElements.delete(target);
+      }
+
+      disconnect() {
+        observedElements.clear();
+      }
+
+      takeRecords(): IntersectionObserverEntry[] {
+        return [];
+      }
+    }
+
+    const originalObserver = window.IntersectionObserver;
+    const originalMatchMedia = window.matchMedia;
+    window.IntersectionObserver = MockIntersectionObserver;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    try {
+      const testRoot = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+        component: RootComponent,
+      });
+      const indexRoute = createRoute({
+        getParentRoute: () => testRoot,
+        path: "/",
+        component: WordOptiqueHome,
+      });
+      const rabatRoute = createRoute({
+        getParentRoute: () => testRoot,
+        path: "/fournisseur-lentilles-rabat",
+        component: RabatLandingPage,
+      });
+      const contactRoute = createRoute({
+        getParentRoute: () => testRoot,
+        path: "/contact",
+        component: ContactPage,
+      });
+      const router = createRouter({
+        routeTree: testRoot.addChildren([indexRoute, rabatRoute, contactRoute]),
+        context: { queryClient: new QueryClient() },
+        history: createMemoryHistory({ initialEntries: ["/"] }),
+      });
+
+      const { container } = render(<RouterProvider router={router} />);
+
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Distributeur B2B de lentilles de contact au Maroc",
+      });
+
+      // Navigate via header Villes -> Rabat
+      fireEvent.click(screen.getByRole("button", { name: "Villes" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Rabat, Salé & Témara" }));
+
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Grossiste en lentilles de contact à Rabat pour opticiens et pharmacies",
+      });
+
+      await waitFor(() => {
+        const revealSections = Array.from(container.querySelectorAll("[data-reveal]"));
+        expect(revealSections.length).toBeGreaterThanOrEqual(4);
+        revealSections.forEach((section) => {
+          expect(section.classList.contains("is-visible")).toBe(true);
+        });
+      });
+
+      // Navigate via header Contact link
+      const headerNav = screen.getByRole("navigation", { name: "Navigation principale" });
+      const contactLink = Array.from(headerNav.querySelectorAll("a")).find(
+        (link) => link.textContent === "Contact",
+      );
+      expect(contactLink).toBeDefined();
+      fireEvent.click(contactLink!);
+
+      await screen.findByRole("heading", { level: 1, name: "Contactez WordOptique" });
+
+      await waitFor(() => {
+        const revealSections = Array.from(container.querySelectorAll("[data-reveal]"));
+        expect(revealSections.length).toBeGreaterThanOrEqual(3);
+        revealSections.forEach((section) => {
+          expect(section.classList.contains("is-visible")).toBe(true);
+        });
+      });
+    } finally {
+      window.IntersectionObserver = originalObserver;
+      window.matchMedia = originalMatchMedia;
+    }
   });
 });

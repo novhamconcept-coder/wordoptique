@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from "react";
+import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Activity,
@@ -31,26 +31,47 @@ const pageTitle =
 const pageDescription =
   "Distributeur B2B de lentilles de contact au Maroc et en Afrique. Marques officielles, stock réel à Fès, traçabilité réglementaire. Catalogue et prix par WhatsApp — réponse sous 24h.";
 
-const proCatalogCards = [
+type ProCatalogCard = {
+  icon: typeof Eye;
+  title: string;
+  badge?: string;
+  description: ReactNode;
+};
+
+const proCatalogCards: readonly ProCatalogCard[] = [
   {
     icon: Eye,
     title: "Lentilles spécialisées",
-    description:
-      "Lentilles rigides perméables au gaz (Mark'ennovy, Saphir, Mylo), lentilles sclérales (Smartlens) et prothétiques (Speciality).",
+    badge: "Marques exclusives",
+    description: (
+      <>
+        Nos marques exclusives <strong className="font-semibold text-[#0B3B6F]">Energy Lens</strong>{" "}
+        et <strong className="font-semibold text-[#0B3B6F]">Aqua Light HM</strong>, ainsi que nos
+        gammes spécialisées : rigides perméables au gaz (Mark'ennovy, Saphir, Mylo), sclérales
+        (Smartlens), prothétiques (Speciality) et gammes partenaires (Hera, Claria).
+      </>
+    ),
   },
   {
     icon: Droplets,
     title: "Produits d'entretien",
-    description:
-      "Solutions multifonctions, nettoyants enzymatiques et sérum saline (Oté, MeniCare, Aqua Light, Progent) pour lentilles souples et rigides.",
+    badge: "Gamme Oté",
+    description: (
+      <>
+        Solutions multifonctions, nettoyants enzymatiques et sérum salin de notre marque exclusive{" "}
+        <strong className="font-semibold text-[#0B3B6F]">Oté</strong> et{" "}
+        <strong className="font-semibold text-[#0B3B6F]">Aqua Light HM</strong> pour l'entretien des
+        lentilles souples et rigides.
+      </>
+    ),
   },
   {
     icon: Activity,
     title: "Matériel de diagnostic",
     description:
-      "Test de Schirmer, fluorescéine et ventouses pour l'équipement de votre cabinet d'optique.",
+      "Test de Schirmer, fluorescéine et ventouses pour l'équipement complet de votre cabinet d'optique.",
   },
-] as const;
+];
 
 const reasons = [
   {
@@ -108,31 +129,31 @@ export function WordOptiqueHome() {
   return (
     <main id="top" className="bg-background text-foreground">
       <section
-        className="mx-auto grid w-full max-w-[75rem] items-center gap-12 px-6 py-24 lg:grid-cols-2 lg:gap-16 lg:py-28"
+        className="mx-auto grid w-full max-w-[75rem] items-center gap-12 px-6 py-24 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:py-28"
         aria-labelledby="hero-title"
       >
         <div className="hero-fade-in">
           <h1
             id="hero-title"
-            className="max-w-[800px] text-[32px] leading-[1.2] font-semibold tracking-[-0.02em] text-primary md:text-[42px]"
+            className="mb-6 max-w-[660px] text-[32px] leading-[1.2] font-semibold tracking-[-0.02em] text-primary md:text-[40px]"
           >
             Distributeur B2B de lentilles de contact au Maroc
           </h1>
-          <p className="mt-6 max-w-[35rem] text-lg leading-[1.7] text-muted-foreground">
+          <p className="max-w-[35rem] text-lg leading-[1.7] text-muted-foreground">
             Marques officielles, stock réel, traçabilité réglementaire. WordOptique approvisionne
             les opticiens et les pharmacies au Maroc et en Afrique.
           </p>
 
-          <ul className="mt-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:gap-x-6 sm:gap-y-4">
-            <li className="flex items-center gap-3 text-sm leading-[1.375rem] font-semibold text-foreground">
+          <ul className="mt-8 flex flex-col items-start gap-3">
+            <li className="flex items-center gap-3 text-[14px] leading-[1.4] font-medium text-[#475467]">
               <BadgeCheck className="size-5 shrink-0 text-accent-strong" aria-hidden="true" />
               <span>Marques distribuées officiellement</span>
             </li>
-            <li className="flex items-center gap-3 text-sm leading-[1.375rem] font-semibold text-foreground">
+            <li className="flex items-center gap-3 text-[14px] leading-[1.4] font-medium text-[#475467]">
               <Package className="size-5 shrink-0 text-accent-strong" aria-hidden="true" />
               <span>Stock réel à Fès · Livraison 24-48h au Maroc</span>
             </li>
-            <li className="flex items-center gap-3 text-sm leading-[1.375rem] font-semibold text-foreground">
+            <li className="flex items-center gap-3 text-[14px] leading-[1.4] font-medium text-[#475467]">
               <FileCheck2 className="size-5 shrink-0 text-accent-strong" aria-hidden="true" />
               <span>Dispositifs médicaux enregistrés</span>
             </li>
@@ -251,9 +272,9 @@ export function WordOptiqueHome() {
               Un catalogue complet pour tous les besoins de vos patients
             </h2>
             <p className="mx-auto mt-4 max-w-[45rem] text-base leading-[1.65] text-muted-foreground">
-              Au-delà des grandes marques (Alcon, CooperVision, Bausch + Lomb), WordOptique
-              distribue des gammes spécialisées et des produits d'entretien pour répondre à toutes
-              les prescriptions.
+              WordOptique distribue ses marques exclusives (Energy Lens, Aqua Light HM, Oté) ainsi
+              que des gammes spécialisées et des produits d'entretien pour répondre à toutes les
+              prescriptions.
             </p>
           </div>
 
@@ -266,8 +287,15 @@ export function WordOptiqueHome() {
                   data-reveal-item
                   className="flex flex-col items-start rounded-xl border border-[#E4E7EC] bg-white p-6 shadow-xs transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#0B3B6F] hover:shadow-lg sm:p-7"
                 >
-                  <div className="flex size-12 items-center justify-center rounded-lg bg-accent-soft text-[#00A99D]">
-                    <Icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
+                  <div className="flex w-full items-center justify-between gap-3">
+                    <div className="flex size-12 items-center justify-center rounded-lg bg-accent-soft text-[#00A99D]">
+                      <Icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
+                    </div>
+                    {card.badge && (
+                      <span className="rounded-full border border-[#00A99D]/25 bg-accent-soft px-3 py-1 text-[12px] font-semibold text-[#00A99D]">
+                        {card.badge}
+                      </span>
+                    )}
                   </div>
                   <h3 className="mt-5 text-xl leading-7 font-semibold tracking-tight text-[#0B3B6F]">
                     {card.title}
@@ -447,13 +475,23 @@ export function WordOptiqueHome() {
             className="group mx-auto mt-12 flex max-w-[45rem] flex-col gap-6 rounded-xl border border-[#E4E7EC] bg-white p-6 shadow-xs sm:flex-row sm:items-start sm:p-8"
           >
             <div className="size-20 shrink-0 overflow-hidden rounded-full border-2 border-[#00A99D] bg-[#F2F4F7] ring-4 ring-[#00A99D]/15">
-              <img
-                src={IMAD_PORTRAIT_IMAGE}
-                alt="Imad, responsable des comptes opticiens chez WordOptique"
-                loading="lazy"
-                decoding="async"
-                className="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] hover:scale-[1.03]"
-              />
+              {IMAD_PORTRAIT_IMAGE ? (
+                <img
+                  src={IMAD_PORTRAIT_IMAGE}
+                  alt="Imad, responsable des comptes opticiens chez WordOptique"
+                  loading="lazy"
+                  decoding="async"
+                  className="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] hover:scale-[1.03]"
+                />
+              ) : (
+                <div
+                  role="img"
+                  aria-label="Imad, responsable des comptes opticiens chez WordOptique"
+                  className="flex size-full items-center justify-center bg-[#0B3B6F] text-xl font-semibold tracking-tight text-white transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                >
+                  IM
+                </div>
+              )}
             </div>
 
             <div className="min-w-0 flex-1">

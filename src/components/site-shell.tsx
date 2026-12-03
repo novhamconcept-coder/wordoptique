@@ -181,7 +181,7 @@ export function StickyMobileActionBar() {
     <div
       role="region"
       aria-label="Actions rapides"
-      className="fixed right-0 bottom-0 left-0 z-50 border-t border-[#E4E7EC] bg-white px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] md:hidden"
+      className="fixed right-0 bottom-0 left-0 z-50 border-t border-[#E4E7EC] bg-white px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgba(16,24,40,0.08)] md:hidden"
     >
       <div className="grid grid-cols-2 gap-2">
         <a
@@ -250,7 +250,7 @@ export function SiteHeader() {
     <>
       <header
         className={`fixed top-0 right-0 left-0 z-50 w-full border-b border-[#E4E7EC] bg-white transition-shadow duration-200 ${
-          scrolled ? "shadow-sm" : "shadow-none"
+          scrolled ? "shadow-sm" : "shadow-[0_1px_3px_rgba(16,24,40,0.06)]"
         }`}
       >
         <div className="mx-auto flex h-20 w-full max-w-[1200px] items-center justify-between px-6">
@@ -465,7 +465,7 @@ export function SiteFooter() {
           <address className="mt-4 space-y-3 text-sm leading-[1.6] text-footer-muted not-italic">
             <p className="flex items-start gap-3">
               <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              <span>{HEAD_OFFICE_ADDRESS}</span>
+              <span>Siège social : {HEAD_OFFICE_ADDRESS}</span>
             </p>
             <div className="flex items-start gap-3">
               <span
@@ -474,20 +474,32 @@ export function SiteFooter() {
               >
                 <Phone className="size-3.5" />
               </span>
-              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                <a
-                  href={HEAD_OFFICE_PHONES[0].href}
-                  className="footer-link-underline whitespace-nowrap transition-colors hover:text-footer-foreground"
-                >
-                  {HEAD_OFFICE_PHONES[0].display}
-                </a>
-                <span aria-hidden="true">/</span>
-                <a
-                  href={HEAD_OFFICE_PHONES[1].href}
-                  className="footer-link-underline whitespace-nowrap transition-colors hover:text-footer-foreground"
-                >
-                  {HEAD_OFFICE_PHONES[1].display}
-                </a>
+              <div className="space-y-1">
+                <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                  <span className="font-medium text-footer-foreground">Siège :</span>
+                  <a
+                    href={HEAD_OFFICE_PHONES[0].href}
+                    className="footer-link-underline whitespace-nowrap transition-colors hover:text-footer-foreground"
+                  >
+                    {HEAD_OFFICE_PHONES[0].display}
+                  </a>
+                  <span aria-hidden="true">/</span>
+                  <a
+                    href={HEAD_OFFICE_PHONES[1].href}
+                    className="footer-link-underline whitespace-nowrap transition-colors hover:text-footer-foreground"
+                  >
+                    {HEAD_OFFICE_PHONES[1].display}
+                  </a>
+                </p>
+                <p className="flex flex-wrap items-center gap-x-1.5">
+                  <span className="font-medium text-footer-foreground">Gérant :</span>
+                  <a
+                    href={CONTACT_PHONE_HREF}
+                    className="footer-link-underline whitespace-nowrap transition-colors hover:text-footer-foreground"
+                  >
+                    {CONTACT_PHONE_DISPLAY}
+                  </a>
+                </p>
               </div>
             </div>
             <p className="flex items-center gap-3">
@@ -542,7 +554,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-footer-foreground/15">
-        <div className="mx-auto flex w-full max-w-[75rem] flex-col gap-3 px-6 py-6 text-xs leading-5 text-footer-muted">
+        <div className="mx-auto flex w-full max-w-[75rem] flex-col gap-3 px-6 pt-6 pb-8 text-xs leading-5 text-footer-muted md:pb-6">
           <p>
             Les lentilles de contact sont des dispositifs médicaux. Vente réservée aux
             professionnels de santé visuelle.

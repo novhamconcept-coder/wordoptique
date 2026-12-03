@@ -24,7 +24,7 @@ const HERO_MEDICAL_SUPPLIES_IMAGE =
   "https://images.unsplash.com/photo-1710319305637-33a4b328bc03?q=80&w=1760&auto=format&fit=crop&w=1200&q=80";
 const WAREHOUSE_SHELVES_IMAGE =
   "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=1200&q=80";
-const KARIM_PORTRAIT_IMAGE =
+const IMAD_PORTRAIT_IMAGE =
   "";
 
 const pageTitle =
@@ -445,8 +445,8 @@ export function WordOptiqueHome() {
           >
             <div className="size-20 shrink-0 overflow-hidden rounded-full border-2 border-[#00A99D] bg-[#F2F4F7] ring-4 ring-[#00A99D]/15">
               <img
-                src={KARIM_PORTRAIT_IMAGE}
-                alt="Karim, responsable des comptes opticiens chez WordOptique"
+                src={IMAD_PORTRAIT_IMAGE}
+                alt="Imad, responsable des comptes opticiens chez WordOptique"
                 loading="lazy"
                 decoding="async"
                 className="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] hover:scale-[1.03]"

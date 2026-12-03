@@ -25,7 +25,7 @@ const HERO_MEDICAL_SUPPLIES_IMAGE =
 const WAREHOUSE_SHELVES_IMAGE =
   "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=1200&q=80";
 const KARIM_PORTRAIT_IMAGE =
-  "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&crop=faces&w=320&h=320&q=80";
+  "";
 
 const pageTitle =
   "WordOptique — Distributeur B2B de lentilles de contact au Maroc | WhatsApp 06 79 61 36 53";

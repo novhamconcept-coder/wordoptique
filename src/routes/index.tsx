@@ -8,7 +8,6 @@ import {
   Droplets,
   Eye,
   FileCheck2,
-  Image as ImageIcon,
   MessageCircle,
   Package,
   ShieldCheck,
@@ -22,10 +21,10 @@ import { EXCLUSIVE_BRANDS, FAQ_ITEMS, PARTNER_BRANDS } from "@/lib/wordoptique-c
 
 const HERO_MEDICAL_SUPPLIES_IMAGE =
   "https://images.unsplash.com/photo-1710319305637-33a4b328bc03?q=80&w=1760&auto=format&fit=crop&w=1200&q=80";
+const QUALITY_TRACEABILITY_IMAGE = "/produit.png";
 const WAREHOUSE_SHELVES_IMAGE =
   "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=1200&q=80";
-const IMAD_PORTRAIT_IMAGE =
-  "";
+const IMAD_PORTRAIT_IMAGE = "";
 
 const pageTitle =
   "WordOptique — Distributeur B2B de lentilles de contact au Maroc | WhatsApp 06 79 61 36 53";
@@ -391,11 +390,15 @@ export function WordOptiqueHome() {
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
-          <PlaceholderImage
-            label="Photo : bon de livraison / boîtes avec numéro de lot"
-            className="aspect-square bg-primary-soft text-primary-foreground"
-            iconClassName="text-primary-foreground/80"
-          />
+          <div className="overflow-hidden rounded-xl border border-white/15 bg-primary-soft shadow-[0_20px_50px_-18px_rgba(0,0,0,0.35)]">
+            <img
+              src={QUALITY_TRACEABILITY_IMAGE}
+              alt="Boîte Aqua Light HM avec numéro de lot, date de péremption et marquage CE vérifiés"
+              loading="lazy"
+              decoding="async"
+              className="aspect-square w-full object-cover transition-transform duration-300 ease-out hover:scale-[1.03]"
+            />
+          </div>
         </div>
       </section>
 
@@ -643,27 +646,6 @@ function SectionHeading({
           {description}
         </p>
       )}
-    </div>
-  );
-}
-
-function PlaceholderImage({
-  label,
-  className,
-  iconClassName = "",
-}: {
-  label: string;
-  className: string;
-  iconClassName?: string;
-}) {
-  return (
-    <div
-      role="img"
-      aria-label={label}
-      className={`flex w-full flex-col items-center justify-center gap-3 rounded-xl bg-placeholder px-6 text-center text-sm leading-[1.375rem] font-medium text-muted-foreground ${className}`}
-    >
-      <ImageIcon className={`size-8 ${iconClassName}`} strokeWidth={1.75} aria-hidden="true" />
-      <span>{label}</span>
     </div>
   );
 }

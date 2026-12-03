@@ -21,7 +21,7 @@ import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_HREF, WHATSAPP_LINKS } from "@/lib
 import { EXCLUSIVE_BRANDS, FAQ_ITEMS, PARTNER_BRANDS } from "@/lib/wordoptique-content";
 
 const HERO_MEDICAL_SUPPLIES_IMAGE =
-  "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=1200&q=80";
+  "https://images.unsplash.com/photo-1710319305637-33a4b328bc03?q=80&w=1760&auto=format&fit=crop&w=1200&q=80";
 const WAREHOUSE_SHELVES_IMAGE =
   "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=1200&q=80";
 const KARIM_PORTRAIT_IMAGE =

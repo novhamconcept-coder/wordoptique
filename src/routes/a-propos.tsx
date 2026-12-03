@@ -101,23 +101,26 @@ export function FounderAboutPage() {
         aria-labelledby="founder-bio-title"
         data-reveal
       >
-        <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,380px)_1fr] lg:gap-16">
-          <figure data-reveal-item className="mx-auto w-full max-w-[380px] lg:mx-0">
-            <div className="overflow-hidden rounded-[12px] border border-[#E4E7EC] bg-[#F2F4F7] shadow-[0_20px_50px_-18px_rgba(11,59,111,0.16)]">
+        <div className="flex flex-col items-center gap-12 lg:flex-row lg:items-center lg:gap-12">
+          <figure
+            data-reveal-item
+            className="mx-auto w-full max-w-[240px] shrink-0 lg:mx-0 lg:w-[320px] lg:max-w-[320px]"
+          >
+            <div className="overflow-hidden rounded-[12px] bg-transparent shadow-[0_4px_6px_rgba(0,0,0,0.05)]">
               <img
                 src="/imad.jpg"
                 alt="Imad Chenouni, Gérant de WordOptique"
                 loading="lazy"
                 decoding="async"
-                className="aspect-[3/4] w-full object-cover transition-transform duration-300 ease-out hover:scale-[1.03]"
+                className="h-[380px] w-full rounded-[12px] object-cover object-top transition-transform duration-300 ease-out hover:scale-[1.03]"
               />
             </div>
-            <figcaption className="mt-3 text-center text-sm font-medium text-[#475467] lg:text-left">
+            <figcaption className="mt-3 text-center text-[13px] text-[#475467]">
               Imad Chenouni, Gérant de WordOptique
             </figcaption>
           </figure>
 
-          <div data-reveal-item>
+          <div data-reveal-item className="flex-1">
             <h2
               id="founder-bio-title"
               className="text-[1.625rem] leading-[2.125rem] font-semibold tracking-tight text-[#0B3B6F] lg:text-[2rem] lg:leading-10"

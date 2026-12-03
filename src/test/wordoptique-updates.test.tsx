@@ -1078,10 +1078,17 @@ describe("Founder & CEO page (/a-propos)", () => {
     ).toBeInTheDocument();
 
     const portrait = screen.getByAltText("Imad Chenouni, Gérant de WordOptique");
-    expect(portrait).toHaveAttribute("src", "/imad.jpeg");
+    expect(portrait).toHaveAttribute("src", "/imad.jpg");
     expect(portrait).toHaveAttribute("loading", "lazy");
-    expect(portrait.className).toContain("aspect-[3/4]");
-    expect(screen.getByText("Imad Chenouni, Gérant de WordOptique")).toBeInTheDocument();
+    expect(portrait.className).toContain("h-[380px]");
+    expect(portrait.className).toContain("object-cover");
+    expect(portrait.className).toContain("object-top");
+    expect(portrait.className).not.toContain("aspect-[3/4]");
+    const caption = screen.getByText("Imad Chenouni, Gérant de WordOptique");
+    expect(caption).toBeInTheDocument();
+    expect(caption.className).toContain("text-[13px]");
+    expect(caption.className).toContain("text-center");
+    expect(caption.className).toContain("mt-3");
 
     expect(
       screen.getByRole("heading", { level: 2, name: "Un parcours dédié à l'optique marocaine" }),

@@ -461,7 +461,7 @@ export function WordOptiqueHome() {
                 Parlez à un humain
               </h3>
               <p className="mt-3 text-[15px] leading-[1.65] text-[#475467]">
-                Karim, responsable des comptes opticiens. Joignable du lundi au vendredi, 9h–18h.
+                Imad, responsable des comptes opticiens. Joignable du lundi au vendredi, 9h–18h.
               </p>
               <div className="mt-5 flex flex-wrap items-start gap-3">
                 <a

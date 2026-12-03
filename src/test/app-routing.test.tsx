@@ -15,12 +15,11 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
 
-  it("matches /contact route cleanly", () => {
+  it("matches /contact and /a-propos routes cleanly", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
-    const matches = router.matchRoutes("/contact");
-
-    expect(matches.at(-1)?.routeId).toBe("/contact");
+    expect(router.matchRoutes("/contact").at(-1)?.routeId).toBe("/contact");
+    expect(router.matchRoutes("/a-propos").at(-1)?.routeId).toBe("/a-propos");
   });
 
   it("matches all localized SEO city routes cleanly", () => {

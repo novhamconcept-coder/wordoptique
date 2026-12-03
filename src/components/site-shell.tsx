@@ -17,13 +17,14 @@ import type { BrandItem } from "@/lib/wordoptique-content";
 
 type SiteLink = {
   label: string;
-  to: "/" | "/catalogue-pro" | "/contact";
+  to: "/" | "/catalogue-pro" | "/a-propos" | "/contact";
   hash?: string;
 };
 
 const siteLinks: SiteLink[] = [
   { label: "Nos marques", to: "/", hash: "marques" },
   { label: "Qualité & Réglementation", to: "/", hash: "qualite" },
+  { label: "Le Dirigeant", to: "/a-propos" },
   { label: "Contact", to: "/contact" },
 ];
 
@@ -269,14 +270,14 @@ export function SiteHeader() {
           </Link>
 
           <nav
-            className="hidden items-center justify-center gap-10 lg:flex"
+            className="hidden items-center justify-center gap-6 xl:gap-8 lg:flex"
             aria-label="Navigation principale"
           >
-            {siteLinks.slice(0, 2).map((item) => (
+            {siteLinks.slice(0, 3).map((item) => (
               <SiteNavigationLink
                 key={`${item.to}${item.hash ?? ""}`}
                 item={item}
-                className="text-[15px] leading-none font-medium text-[#475467] transition-colors hover:text-[#0B3B6F]"
+                className="whitespace-nowrap text-[15px] leading-none font-medium text-[#475467] transition-colors hover:text-[#0B3B6F]"
               />
             ))}
 
@@ -287,7 +288,7 @@ export function SiteHeader() {
                 aria-haspopup="true"
                 aria-controls="cities-menu"
                 onClick={() => setZonesOpen((open) => !open)}
-                className="inline-flex cursor-pointer items-center gap-1.5 text-[15px] leading-none font-medium text-[#475467] transition-colors hover:text-[#0B3B6F]"
+                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-[15px] leading-none font-medium text-[#475467] transition-colors hover:text-[#0B3B6F]"
               >
                 <span>Villes</span>
                 <ChevronDown
@@ -317,11 +318,11 @@ export function SiteHeader() {
               )}
             </div>
 
-            {siteLinks.slice(2).map((item) => (
+            {siteLinks.slice(3).map((item) => (
               <SiteNavigationLink
                 key={`${item.to}${item.hash ?? ""}`}
                 item={item}
-                className="text-[15px] leading-none font-medium text-[#475467] transition-colors hover:text-[#0B3B6F]"
+                className="whitespace-nowrap text-[15px] leading-none font-medium text-[#475467] transition-colors hover:text-[#0B3B6F]"
               />
             ))}
           </nav>
@@ -365,7 +366,7 @@ export function SiteHeader() {
             aria-label="Navigation mobile"
           >
             <div className="mx-auto flex w-full max-w-[75rem] flex-col items-stretch gap-1">
-              {siteLinks.slice(0, 2).map((item) => (
+              {siteLinks.slice(0, 3).map((item) => (
                 <SiteNavigationLink
                   key={`${item.to}${item.hash ?? ""}`}
                   item={item}
@@ -390,7 +391,7 @@ export function SiteHeader() {
                 ))}
               </div>
 
-              {siteLinks.slice(2).map((item) => (
+              {siteLinks.slice(3).map((item) => (
                 <SiteNavigationLink
                   key={`${item.to}${item.hash ?? ""}`}
                   item={item}

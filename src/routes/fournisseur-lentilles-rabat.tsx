@@ -6,7 +6,7 @@ import { WhatsAppButton, WhatsAppMicroCopy } from "@/components/site-shell";
 import { RABAT_WHATSAPP_HREF } from "@/lib/city-pages";
 
 const pageTitle =
-  "Grossiste en lentilles de contact à Rabat pour opticiens et pharmacies | WordOptique";
+  "Grossiste en lentilles de contact à Rabat pour opticiens et optométristes | WordOptique";
 const pageDescription =
   "WordOptique approvisionne les professionnels de la santé visuelle de Rabat, Salé et Témara (Agdal, Hay Riad, Hassan-Océan, Souissi) en marques officielles (Alcon, CooperVision, Bausch + Lomb).";
 
@@ -73,7 +73,7 @@ export function RabatLandingPage() {
             id="rabat-hero-title"
             className="mt-4 max-w-[800px] text-[32px] leading-[1.2] font-semibold tracking-[-0.02em] text-[#0B3B6F] md:text-[42px]"
           >
-            Grossiste en lentilles de contact à Rabat pour opticiens et pharmacies
+            Grossiste en lentilles de contact à Rabat pour opticiens et optométristes
           </h1>
 
           <p className="mt-6 max-w-[46rem] text-lg leading-[1.875rem] text-[#475467]">
@@ -152,8 +152,8 @@ export function RabatLandingPage() {
               Votre contact local à Rabat
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-base leading-[1.625rem] text-[#475467]">
-              Pour toute demande de catalogue (lentilles pour opticiens, solutions d'entretien pour
-              pharmacies), contactez directement notre représentant local.
+              Pour toute demande de catalogue professionnel (lentilles et solutions d'entretien),
+              contactez directement notre représentant local.
             </p>
 
             <div className="mt-8 flex flex-col items-center gap-3">
@@ -207,12 +207,6 @@ export function RabatLandingPage() {
               attention particulière pour les patients travaillant sur écran. Nous proposons
               également des gammes premium (toriques et multifocales) adaptées au pouvoir d'achat de
               certains quartiers comme Souissi ou Hay Riad.
-            </p>
-            <p>
-              Nous fournissons par ailleurs les pharmacies de Rabat, Salé et Témara en produits
-              d'entretien et solutions pour lentilles, conformément à la réglementation. En tant que
-              distributeur officiel, nous vous garantissons un approvisionnement traçable et sans
-              rupture, à contre-courant des circuits non officiels.
             </p>
           </div>
         </div>

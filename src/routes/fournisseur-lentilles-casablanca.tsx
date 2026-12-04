@@ -6,7 +6,7 @@ import { WhatsAppButton, WhatsAppMicroCopy } from "@/components/site-shell";
 import { CASABLANCA_WHATSAPP_HREF } from "@/lib/city-pages";
 
 const pageTitle =
-  "Grossiste en lentilles de contact à Casablanca pour opticiens et pharmacies | WordOptique";
+  "Grossiste en lentilles de contact à Casablanca pour opticiens et optométristes | WordOptique";
 const pageDescription =
   "WordOptique approvisionne les professionnels de la santé visuelle de Casablanca (Maârif, Gauthier, Centre-ville, Derb Ghallef, Hay Hassani) en marques officielles (Alcon, CooperVision, Bausch + Lomb).";
 
@@ -19,12 +19,12 @@ const casablancaCards = [
   {
     icon: ShieldCheck,
     title: "Confort et hygiène (Climat côtier)",
-    text: "Des solutions d'entretien adaptées à l'humidité de Casablanca. Un approvisionnement B2B conforme à la loi 17-04 pour les pharmacies.",
+    text: "Des solutions d'entretien adaptées à l'humidité de Casablanca et un approvisionnement B2B entièrement traçable pour les professionnels de l'optique.",
   },
   {
     icon: Users,
     title: "Aidez vos patients à rester fidèles",
-    text: "Face à la concurrence des sites B2C (vente aux particuliers), offrez un conseil expert et un réassort immédiat à votre officine.",
+    text: "Face à la concurrence des sites B2C (vente aux particuliers), offrez un conseil expert et un réassort immédiat dans votre magasin d'optique.",
   },
 ] as const;
 
@@ -73,7 +73,7 @@ export function CasablancaLandingPage() {
             id="casablanca-hero-title"
             className="mt-4 max-w-[800px] text-[32px] leading-[1.2] font-semibold tracking-[-0.02em] text-[#0B3B6F] md:text-[42px]"
           >
-            Grossiste en lentilles de contact à Casablanca pour opticiens et pharmacies
+            Grossiste en lentilles de contact à Casablanca pour opticiens et optométristes
           </h1>
 
           <p className="mt-6 max-w-[46rem] text-lg leading-[1.875rem] text-[#475467]">
@@ -152,8 +152,8 @@ export function CasablancaLandingPage() {
               Votre contact local à Casablanca
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-base leading-[1.625rem] text-[#475467]">
-              Pour toute demande de catalogue (lentilles pour opticiens, solutions d'entretien pour
-              pharmacies), contactez directement notre représentant local.
+              Pour toute demande de catalogue professionnel (lentilles et solutions d'entretien),
+              contactez directement notre représentant local.
             </p>
 
             <div className="mt-8 flex flex-col items-center gap-3">
@@ -206,13 +206,6 @@ export function CasablancaLandingPage() {
               casablancais dans leur réassort de lentilles journalières et mensuelles, avec une
               attention particulière pour les patients travaillant sur écran ou sensibles à la
               pollution.
-            </p>
-            <p>
-              Nous fournissons également les pharmacies de la ville en produits d'entretien et
-              solutions pour lentilles, conformément à la réglementation. En tant que distributeur
-              officiel (Alcon, CooperVision, Bausch + Lomb), nous vous garantissons un
-              approvisionnement traçable, sans les ruptures de stock fréquentes des circuits non
-              officiels.
             </p>
           </div>
         </div>

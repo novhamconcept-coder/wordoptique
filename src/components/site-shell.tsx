@@ -557,7 +557,7 @@ export function SiteFooter() {
         <div className="mx-auto flex w-full max-w-[75rem] flex-col gap-3 px-6 pt-6 pb-8 text-xs leading-5 text-footer-muted md:pb-6">
           <p>
             Les lentilles de contact sont des dispositifs médicaux. Vente réservée aux
-            professionnels de santé visuelle.
+            professionnels de l'optique.
           </p>
           <p>© 2026 WordOptique. Tous droits réservés. — RC : XXXXXX — ICE : XXXXXXXXXXXXXXX</p>
         </div>

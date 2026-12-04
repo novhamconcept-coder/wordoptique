@@ -254,6 +254,11 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(footerLogo?.className).toContain("invert");
     expect(footerLogo?.closest("a")?.textContent).toBe("");
 
+    expect(
+      screen.getByText(
+        "Les lentilles de contact sont des dispositifs médicaux. Vente réservée aux professionnels de l'optique.",
+      ),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Catalogue pro")).not.toBeInTheDocument();
   });
 
@@ -363,7 +368,7 @@ describe("Casablanca localized SEO landing page", () => {
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: "Grossiste en lentilles de contact à Casablanca pour opticiens et pharmacies",
+        name: "Grossiste en lentilles de contact à Casablanca pour opticiens et optométristes",
       }),
     ).toBeInTheDocument();
 
@@ -385,7 +390,7 @@ describe("Casablanca localized SEO landing page", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Pour toute demande de catalogue (lentilles pour opticiens, solutions d'entretien pour pharmacies), contactez directement notre représentant local.",
+        "Pour toute demande de catalogue professionnel (lentilles et solutions d'entretien), contactez directement notre représentant local.",
       ),
     ).toBeInTheDocument();
 
@@ -403,7 +408,7 @@ describe("Casablanca localized SEO landing page", () => {
     whatsappCtas.forEach((link) => {
       expect(link).toHaveAttribute(
         "href",
-        "https://wa.me/212679613653?text=Bonjour%2C%20je%20suis%20professionnel%20%C3%A0%20Casablanca%20(opticien%20ou%20pharmacien)%20et%20je%20souhaite%20recevoir%20le%20catalogue.",
+        "https://wa.me/212679613653?text=Bonjour%2C%20je%20suis%20opticien%20%C3%A0%20Casablanca%20et%20je%20souhaite%20recevoir%20le%20catalogue.",
       );
       expect(link).toHaveAttribute("href", CASABLANCA_WHATSAPP_HREF);
       expect(link.className).toContain("bg-[#25D366]");
@@ -452,7 +457,7 @@ describe("Rabat localized SEO landing page", () => {
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: "Grossiste en lentilles de contact à Rabat pour opticiens et pharmacies",
+        name: "Grossiste en lentilles de contact à Rabat pour opticiens et optométristes",
       }),
     ).toBeInTheDocument();
 
@@ -536,7 +541,7 @@ describe("Agadir localized SEO landing page", () => {
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: "Grossiste en lentilles de contact à Agadir pour opticiens et pharmacies",
+        name: "Grossiste en lentilles de contact à Agadir pour opticiens et optométristes",
       }),
     ).toBeInTheDocument();
 
@@ -624,7 +629,7 @@ describe("Marrakech localized SEO landing page", () => {
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: "Grossiste en lentilles de contact à Marrakech pour opticiens et pharmacies",
+        name: "Grossiste en lentilles de contact à Marrakech pour opticiens et optométristes",
       }),
     ).toBeInTheDocument();
 
@@ -727,7 +732,7 @@ describe("Localized SEO city landing pages", () => {
 
       expect(
         screen.getByText(
-          `WordOptique approvisionne les opticiens et pharmacies de ${cityData.city} en marques officielles (Alcon, CooperVision, Bausch + Lomb).`,
+          `WordOptique approvisionne les opticiens et optométristes de ${cityData.city} en marques officielles (Alcon, CooperVision, Bausch + Lomb).`,
         ),
       ).toBeInTheDocument();
 
@@ -877,7 +882,7 @@ describe("ContactPage (CHANGE 6)", () => {
 
     const nameInput = screen.getByLabelText("Nom et prénom") as HTMLInputElement;
     const practiceInput = screen.getByLabelText(
-      "Nom de l'officine ou de la pharmacie",
+      "Nom du magasin ou cabinet d'optique",
     ) as HTMLInputElement;
     const cityInput = screen.getByLabelText("Ville") as HTMLInputElement;
     const phoneInput = screen.getByLabelText("Téléphone") as HTMLInputElement;
@@ -1019,7 +1024,7 @@ describe("Client-side navigation scroll reveal", () => {
 
       await screen.findByRole("heading", {
         level: 1,
-        name: "Grossiste en lentilles de contact à Rabat pour opticiens et pharmacies",
+        name: "Grossiste en lentilles de contact à Rabat pour opticiens et optométristes",
       });
 
       await waitFor(() => {
@@ -1068,7 +1073,7 @@ describe("Homepage founder section (Le mot du dirigeant)", () => {
     expect(heading.className).toContain("text-[#0B3B6F]");
 
     const portrait = screen.getByAltText("Imad Chenouni, Gérant de WordOptique");
-    expect(portrait).toHaveAttribute("src", "/imad.jpg");
+    expect(portrait).toHaveAttribute("src", "/imad.png");
     expect(portrait).toHaveAttribute("loading", "lazy");
     expect(portrait.className).toContain("h-[340px]");
     expect(portrait.className).toContain("object-cover");
@@ -1082,7 +1087,7 @@ describe("Homepage founder section (Le mot du dirigeant)", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Cette connaissance approfondie des besoins des opticiens et des pharmacies nous permet de sélectionner rigoureusement nos gammes, de garantir la traçabilité de chaque produit et d'assurer un approvisionnement fiable pour votre officine.",
+        "Cette connaissance approfondie des besoins des opticiens et des optométristes nous permet de sélectionner rigoureusement nos gammes, de garantir la traçabilité de chaque produit et d'assurer un approvisionnement fiable pour votre cabinet d'optique.",
       ),
     ).toBeInTheDocument();
     expect(

@@ -234,7 +234,7 @@ export function ContactPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="callback-practice">Nom de l'officine ou de la pharmacie</Label>
+              <Label htmlFor="callback-practice">Nom du magasin ou cabinet d'optique</Label>
               <Input
                 id="callback-practice"
                 name="practiceName"

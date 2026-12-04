@@ -12,8 +12,8 @@ export const callbackRequestSchema = z.object({
   practiceName: z
     .string()
     .trim()
-    .min(2, "Saisissez le nom de votre officine ou pharmacie.")
-    .max(120, "Le nom de l'officine est trop long."),
+    .min(2, "Saisissez le nom de votre magasin ou cabinet d'optique.")
+    .max(120, "Le nom du magasin ou cabinet d'optique est trop long."),
   city: z
     .string()
     .trim()

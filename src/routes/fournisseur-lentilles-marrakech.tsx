@@ -6,7 +6,7 @@ import { WhatsAppButton, WhatsAppMicroCopy } from "@/components/site-shell";
 import { MARRAKECH_WHATSAPP_HREF } from "@/lib/city-pages";
 
 const pageTitle =
-  "Grossiste en lentilles de contact à Marrakech pour opticiens et pharmacies | WordOptique";
+  "Grossiste en lentilles de contact à Marrakech pour opticiens et optométristes | WordOptique";
 const pageDescription =
   "WordOptique approvisionne les professionnels de la santé visuelle de Marrakech (Guéliz, Hivernage, Médina, Daoudiate, M'Hamid) en marques officielles (Alcon, CooperVision, Bausch + Lomb).";
 
@@ -73,7 +73,7 @@ export function MarrakechLandingPage() {
             id="marrakech-hero-title"
             className="mt-4 max-w-[800px] text-[32px] leading-[1.2] font-semibold tracking-[-0.02em] text-[#0B3B6F] md:text-[42px]"
           >
-            Grossiste en lentilles de contact à Marrakech pour opticiens et pharmacies
+            Grossiste en lentilles de contact à Marrakech pour opticiens et optométristes
           </h1>
 
           <p className="mt-6 max-w-[46rem] text-lg leading-[1.875rem] text-[#475467]">
@@ -152,8 +152,8 @@ export function MarrakechLandingPage() {
               Votre contact local à Marrakech
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-base leading-[1.625rem] text-[#475467]">
-              Pour toute demande de catalogue (lentilles pour opticiens, solutions d'entretien pour
-              pharmacies), contactez directement notre représentant local.
+              Pour toute demande de catalogue professionnel (lentilles et solutions d'entretien),
+              contactez directement notre représentant local.
             </p>
 
             <div className="mt-8 flex flex-col items-center gap-3">
@@ -216,12 +216,6 @@ export function MarrakechLandingPage() {
               opticiens de Marrakech dans leur réassort de lentilles journalières et de matériaux à
               haut confort hydrique, adaptés au climat semi-aride et aux étés desséchants. Nous
               proposons également des lentilles avec filtre UV.
-            </p>
-            <p>
-              Nous fournissons les pharmacies de la ville en produits d'entretien et solutions pour
-              lentilles, conformément à la réglementation. En tant que distributeur officiel, nous
-              vous garantissons un approvisionnement traçable et un réassort fréquent pour répondre
-              aux pics touristiques (11 millions de nuitées).
             </p>
           </div>
         </div>

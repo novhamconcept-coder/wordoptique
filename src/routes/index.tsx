@@ -142,7 +142,7 @@ export function WordOptiqueHome() {
           </h1>
           <p className="max-w-[35rem] text-lg leading-[1.7] text-muted-foreground">
             Marques officielles, stock réel, traçabilité réglementaire. WordOptique approvisionne
-            les opticiens et les pharmacies au Maroc et en Afrique.
+            les opticiens et les optométristes au Maroc et en Afrique.
           </p>
 
           <ul className="mt-8 flex flex-col items-start gap-3">
@@ -469,9 +469,10 @@ export function WordOptiqueHome() {
                   mettre l'expertise du terrain au service des professionnels de la santé visuelle.
                 </p>
                 <p>
-                  Cette connaissance approfondie des besoins des opticiens et des pharmacies nous
+                  Cette connaissance approfondie des besoins des opticiens et des optométristes nous
                   permet de sélectionner rigoureusement nos gammes, de garantir la traçabilité de
-                  chaque produit et d'assurer un approvisionnement fiable pour votre officine.
+                  chaque produit et d'assurer un approvisionnement fiable pour votre cabinet
+                  d'optique.
                 </p>
                 <p className="font-semibold text-[#0B3B6F]">
                   Notre engagement : être votre partenaire de confiance, pas seulement un

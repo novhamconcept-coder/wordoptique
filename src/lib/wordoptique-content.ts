@@ -61,7 +61,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "Comment obtenir le catalogue et les prix ?",
     answer:
-      "Écrivez-nous sur WhatsApp en précisant votre numéro d'ordre ou votre autorisation d'exercice. Nous vérifions votre statut d'opticien ou de pharmacien sous 24h ouvrées, puis nous vous envoyons le catalogue complet et la grille tarifaire réservée aux professionnels.",
+      "Écrivez-nous sur WhatsApp en précisant votre numéro d'ordre ou votre autorisation d'exercice. Nous vérifions votre statut d'opticien ou d'optométriste sous 24h ouvrées, puis nous vous envoyons le catalogue complet et la grille tarifaire réservée aux professionnels.",
   },
   {
     question: "Quels sont les délais de livraison ?",

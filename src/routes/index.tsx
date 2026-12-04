@@ -50,7 +50,7 @@ const proCatalogCards: readonly ProCatalogCard[] = [
         Nos marques exclusives <strong className="font-semibold text-[#0B3B6F]">Energy Lens</strong>{" "}
         et <strong className="font-semibold text-[#0B3B6F]">Aqua Light HM</strong>, ainsi que nos
         gammes spécialisées : rigides perméables au gaz (Mark'ennovy, Saphir, Mylo), sclérales
-        (Smartlens), prothétiques (Speciality) et gammes partenaires (Hera, Claria).
+        (Smartlens), prothétiques (Speciality) et gammes partenaires (Hera, Lenticon, Dreamcon).
       </>
     ),
   },
@@ -285,7 +285,7 @@ export function WordOptiqueHome() {
 
             <div
               id="brands-grid"
-              className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+              className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
             >
               {PARTNER_BRANDS.map((brand) => (
                 <BrandCard key={brand.slug} brand={brand} variant="partner" />

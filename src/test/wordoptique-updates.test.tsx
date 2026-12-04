@@ -316,7 +316,9 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(screen.getByText("Mark'ennovy")).toBeInTheDocument();
     expect(screen.getByText("Hera")).toBeInTheDocument();
     expect(screen.getByText("Speciality")).toBeInTheDocument();
-    expect(screen.getByText("Claria")).toBeInTheDocument();
+    expect(screen.getByText("Lenticon")).toBeInTheDocument();
+    expect(screen.getByText("Dreamcon")).toBeInTheDocument();
+    expect(screen.queryByText("Claria")).not.toBeInTheDocument();
 
     expect(
       screen.getByRole("heading", {
@@ -838,10 +840,10 @@ describe("FaqAccordion (CHANGE 2 & FINAL CHECK #5)", () => {
 });
 
 describe("BrandCard (CHANGE 5)", () => {
-  it("renders all 3 exclusive brands and 5 partner brands without duplicating brand name", () => {
+  it("renders all 3 exclusive brands and 6 partner brands without duplicating brand name", () => {
     expect(EXCLUSIVE_BRANDS).toHaveLength(3);
-    expect(PARTNER_BRANDS).toHaveLength(5);
-    expect(BRANDS).toHaveLength(8);
+    expect(PARTNER_BRANDS).toHaveLength(6);
+    expect(BRANDS).toHaveLength(9);
     for (const brand of EXCLUSIVE_BRANDS) {
       const { unmount } = render(<BrandCard brand={brand} variant="exclusive" />);
       const link = screen.getByRole("link");

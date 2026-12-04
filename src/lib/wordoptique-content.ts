@@ -44,9 +44,14 @@ export const PARTNER_BRANDS: BrandItem[] = [
     detail: "Lentilles prothétiques et durables.",
   },
   {
-    name: "Claria",
-    slug: "claria",
-    detail: "Lentilles sphériques et toriques.",
+    name: "Lenticon",
+    slug: "lenticon",
+    detail: "Lentilles sur mesure, rigides, sclérales et spécialisées.",
+  },
+  {
+    name: "Dreamcon",
+    slug: "dreamcon",
+    detail: "Lentilles souples colorées et esthétiques haut confort.",
   },
 ];
 

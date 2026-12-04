@@ -5,6 +5,7 @@ import {
   ArrowRight,
   BadgeCheck,
   ChevronDown,
+  Clock,
   Droplets,
   Eye,
   FileCheck2,
@@ -111,6 +112,24 @@ const steps = [
   },
 ];
 
+const heroMicroStats = [
+  {
+    icon: Clock,
+    value: "24-48h",
+    label: "Délai de livraison",
+  },
+  {
+    icon: ShieldCheck,
+    value: "100%",
+    label: "Traçabilité des lots",
+  },
+  {
+    icon: Package,
+    value: "20+ ans",
+    label: "Expertise opticien",
+  },
+] as const;
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -134,9 +153,13 @@ export function WordOptiqueHome() {
         aria-labelledby="hero-title"
       >
         <div className="hero-fade-in">
+          <div className="mb-5 inline-flex items-center rounded-[999px] border border-[#E4E7EC] bg-white px-4 py-[6px] text-[13px] leading-snug font-medium text-[#0B3B6F] shadow-xs">
+            ⚡ Stock réel à Fès · Expédition sous 24h
+          </div>
+
           <h1
             id="hero-title"
-            className="mb-6 max-w-[660px] text-[32px] leading-[1.2] font-semibold tracking-[-0.02em] text-primary md:text-[40px]"
+            className="mb-6 max-w-[680px] text-[36px] leading-[1.1] font-bold tracking-[-0.025em] text-[#0B3B6F] md:text-[52px]"
           >
             Distributeur B2B de lentilles de contact au Maroc
           </h1>
@@ -167,20 +190,44 @@ export function WordOptiqueHome() {
             </div>
             <CallButton />
           </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {heroMicroStats.map((stat) => {
+              const Icon = stat.icon;
+              return (
+                <div
+                  key={stat.label}
+                  className="flex items-center gap-3 rounded-[8px] bg-[#F2F4F7] px-4 py-3"
+                >
+                  <Icon
+                    className="size-5 shrink-0 text-[#00A99D]"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-xs leading-tight font-medium text-[#475467]">{stat.value}</p>
+                    <p className="mt-0.5 text-[13px] leading-tight font-bold text-[#0B3B6F]">
+                      {stat.label}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         <div className="hero-image-reveal relative">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-3 rounded-2xl bg-gradient-to-tr from-[#0B3B6F]/15 via-[#00A99D]/10 to-transparent blur-2xl"
+            className="pointer-events-none absolute -inset-3 rounded-[20px] bg-gradient-to-tr from-[#0B3B6F]/10 via-[#00A99D]/8 to-transparent blur-2xl"
           />
-          <div className="relative overflow-hidden rounded-xl border border-[#E4E7EC] bg-placeholder shadow-[0_20px_50px_-18px_rgba(11,59,111,0.18)]">
+          <div className="relative overflow-hidden rounded-[16px] border border-[#E4E7EC] bg-placeholder shadow-[0_20px_40px_rgba(0,0,0,0.08)]">
             <img
               src={HERO_MEDICAL_SUPPLIES_IMAGE}
               alt="Stock de fournitures médicales et boîtes de lentilles WordOptique"
               loading="lazy"
               decoding="async"
-              className="aspect-[4/3] w-full object-cover transition-transform duration-300 ease-out hover:scale-[1.03]"
+              className="aspect-[4/3] w-full rounded-[16px] object-cover transition-transform duration-300 ease-out hover:scale-[1.03]"
             />
           </div>
         </div>

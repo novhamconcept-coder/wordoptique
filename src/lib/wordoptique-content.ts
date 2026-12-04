@@ -8,21 +8,31 @@ export const EXCLUSIVE_BRANDS: BrandItem[] = [
   {
     name: "Energy Lens",
     slug: "energy-lens",
-    detail: "Lentilles souples sphériques, toriques et colorées.",
+    detail: "Lentilles souples sphériques et toriques.",
   },
   {
-    name: "Aqua Light HM",
-    slug: "aqua-light-hm",
-    detail: "Solution multifonction pour l'entretien des lentilles.",
+    name: "Energy Lens Color",
+    slug: "energy-lens-color",
+    detail: "Collection de 26 couleurs pour les patients.",
   },
+  {
+    name: "Aqua Light HM & GP",
+    slug: "aqua-light-hm-gp",
+    detail: "Solutions multifonctions pour lentilles souples et rigides.",
+  },
+  {
+    name: "Celestine",
+    slug: "celestine",
+    detail: "Collection de lunettes de vue.",
+  },
+];
+
+export const PARTNER_BRANDS: BrandItem[] = [
   {
     name: "Oté",
     slug: "ote",
     detail: "Gamme complète de solutions et nettoyants pour lentilles.",
   },
-];
-
-export const PARTNER_BRANDS: BrandItem[] = [
   {
     name: "Avero",
     slug: "avero",

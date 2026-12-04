@@ -1,14 +1,11 @@
-import { useState, type KeyboardEvent, type ReactNode } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  Activity,
   ArrowRight,
   Award,
   BadgeCheck,
   ChevronDown,
   Clock,
-  Droplets,
-  Eye,
   FileCheck2,
   MessageCircle,
   Package,
@@ -32,48 +29,6 @@ const pageTitle =
   "WordOptique — Distributeur B2B de lentilles de contact au Maroc | WhatsApp 06 79 61 36 53";
 const pageDescription =
   "Distributeur B2B de lentilles de contact au Maroc et en Afrique. Marques officielles, stock réel à Fès, traçabilité réglementaire. Catalogue et prix par WhatsApp — réponse sous 24h.";
-
-type ProCatalogCard = {
-  icon: typeof Eye;
-  title: string;
-  badge?: string;
-  description: ReactNode;
-};
-
-const proCatalogCards: readonly ProCatalogCard[] = [
-  {
-    icon: Eye,
-    title: "Lentilles spécialisées",
-    badge: "Marques exclusives",
-    description: (
-      <>
-        Nos marques exclusives <strong className="font-semibold text-[#0B3B6F]">Energy Lens</strong>{" "}
-        et <strong className="font-semibold text-[#0B3B6F]">Aqua Light HM</strong>, ainsi que nos
-        gammes spécialisées : rigides perméables au gaz (Mark'ennovy, Saphir, Mylo), sclérales
-        (Smartlens), prothétiques (Speciality) et gammes partenaires (Hera, Lenticon, Dreamcon).
-      </>
-    ),
-  },
-  {
-    icon: Droplets,
-    title: "Produits d'entretien",
-    badge: "Gamme Oté",
-    description: (
-      <>
-        Solutions multifonctions, nettoyants enzymatiques et sérum salin de notre marque exclusive{" "}
-        <strong className="font-semibold text-[#0B3B6F]">Oté</strong> et{" "}
-        <strong className="font-semibold text-[#0B3B6F]">Aqua Light HM</strong> pour l'entretien des
-        lentilles souples et rigides.
-      </>
-    ),
-  },
-  {
-    icon: Activity,
-    title: "Matériel de diagnostic",
-    description:
-      "Test de Schirmer, fluorescéine et ventouses pour l'équipement complet de votre cabinet d'optique.",
-  },
-];
 
 const reasons = [
   {
@@ -242,10 +197,20 @@ export function WordOptiqueHome() {
         data-reveal
       >
         <div className="mx-auto w-full max-w-[75rem] px-6">
-          <SectionHeading id="brands-title" title="Nos marques et partenaires" />
+          <div className="mx-auto max-w-[50rem] text-center">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#00A99D]">
+              NOTRE CATALOGUE PROFESSIONNEL
+            </p>
+            <h2
+              id="brands-title"
+              className="mt-2 text-[1.625rem] leading-[2.125rem] font-semibold tracking-tight text-[#0B3B6F] lg:text-[2rem] lg:leading-10"
+            >
+              Notre catalogue professionnel
+            </h2>
+          </div>
 
           <div
-            className="mt-12 rounded-2xl border border-[#00A99D]/25 bg-accent-soft/60 p-6 sm:p-8 lg:p-10"
+            className="mt-12 rounded-2xl border border-[#00A99D]/30 bg-accent-soft/70 p-6 sm:p-8 lg:p-10"
             aria-labelledby="exclusive-brands-title"
           >
             <div className="mx-auto max-w-[42rem] text-center">
@@ -259,11 +224,14 @@ export function WordOptiqueHome() {
                 Nos marques exclusives
               </h3>
               <p className="mt-2 text-base leading-[1.65] text-[#475467]">
-                Conçues et distribuées par WordOptique.
+                Conçues et distribuées en exclusivité par WordOptique.
               </p>
             </div>
 
-            <div id="exclusive-brands-grid" className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div
+              id="exclusive-brands-grid"
+              className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+            >
               {EXCLUSIVE_BRANDS.map((brand) => (
                 <BrandCard key={brand.slug} brand={brand} variant="exclusive" />
               ))}
@@ -271,7 +239,7 @@ export function WordOptiqueHome() {
           </div>
 
           <div className="mt-14" aria-labelledby="partner-brands-title">
-            <div className="mx-auto max-w-[42rem] text-center">
+            <div className="mx-auto max-w-[44rem] text-center">
               <h3
                 id="partner-brands-title"
                 className="text-2xl leading-8 font-semibold tracking-tight text-foreground"
@@ -279,13 +247,16 @@ export function WordOptiqueHome() {
                 Nos marques partenaires
               </h3>
               <p className="mt-2 text-base leading-[1.65] text-[#475467]">
-                Des gammes spécialisées pour toutes les prescriptions.
+                Des gammes spécialisées et des produits d'entretien pour compléter votre offre.
+              </p>
+              <p className="mt-2 text-sm font-medium text-[#0B3B6F]">
+                Oté, Avero, Mark'ennovy, Hera, Speciality, Lenticon, Dreamcon.
               </p>
             </div>
 
             <div
               id="brands-grid"
-              className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+              className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
             >
               {PARTNER_BRANDS.map((brand) => (
                 <BrandCard key={brand.slug} brand={brand} variant="partner" />
@@ -300,62 +271,6 @@ export function WordOptiqueHome() {
             >
               Voir toutes nos marques <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
-          </div>
-        </div>
-      </section>
-
-      <section
-        id="catalogue-professionnel"
-        className="scroll-mt-20 border-b border-border bg-background py-24"
-        aria-labelledby="pro-catalog-title"
-        data-reveal
-      >
-        <div className="mx-auto w-full max-w-[75rem] px-6">
-          <div className="mx-auto max-w-[50rem] text-center">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.05em] text-[#00A99D]">
-              Notre catalogue professionnel
-            </p>
-            <h2
-              id="pro-catalog-title"
-              className="mt-2 text-[1.625rem] leading-[2.125rem] font-semibold tracking-tight text-foreground lg:text-[2rem] lg:leading-10"
-            >
-              Un catalogue complet pour tous les besoins de vos patients
-            </h2>
-            <p className="mx-auto mt-4 max-w-[45rem] text-base leading-[1.65] text-muted-foreground">
-              WordOptique distribue ses marques exclusives (Energy Lens, Aqua Light HM, Oté) ainsi
-              que des gammes spécialisées et des produits d'entretien pour répondre à toutes les
-              prescriptions.
-            </p>
-          </div>
-
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {proCatalogCards.map((card) => {
-              const Icon = card.icon;
-              return (
-                <article
-                  key={card.title}
-                  data-reveal-item
-                  className="flex flex-col items-start rounded-xl border border-[#E4E7EC] bg-white p-6 shadow-xs transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#0B3B6F] hover:shadow-lg sm:p-7"
-                >
-                  <div className="flex w-full items-center justify-between gap-3">
-                    <div className="flex size-12 items-center justify-center rounded-lg bg-accent-soft text-[#00A99D]">
-                      <Icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
-                    </div>
-                    {card.badge && (
-                      <span className="rounded-full border border-[#00A99D]/25 bg-accent-soft px-3 py-1 text-[12px] font-semibold text-[#00A99D]">
-                        {card.badge}
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="mt-5 text-xl leading-7 font-semibold tracking-tight text-[#0B3B6F]">
-                    {card.title}
-                  </h3>
-                  <p className="mt-3 text-[15px] leading-[1.65] text-[#475467]">
-                    {card.description}
-                  </p>
-                </article>
-              );
-            })}
           </div>
         </div>
       </section>

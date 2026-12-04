@@ -19,7 +19,7 @@ const agadirCards = [
   {
     icon: Sun,
     title: "Adapté au climat du Souss",
-    text: "Lentilles avec filtre UV (sans remplacer les lunettes de soleil) et solutions d'entretien adaptées au vent chergui, au sable et à la chaleur.",
+    text: "Nos marques exclusives (Energy Lens, Aqua Light) ainsi que des lentilles avec filtre UV (sans remplacer les lunettes de soleil) et solutions d'entretien adaptées au vent chergui, au sable et à la chaleur.",
   },
   {
     icon: TreePalm,
@@ -207,6 +207,10 @@ export function AgadirLandingPage() {
               une attention particulière pour les visiteurs et les travailleurs exposés au soleil et
               au vent. Nous proposons des gammes adaptées au climat aride du Souss-Massa, incluant
               des lentilles avec filtre UV.
+            </p>
+            <p>
+              En plus de nos marques exclusives (Energy Lens, Aqua Light, Celestine), nous
+              distribuons les plus grandes marques partenaires (Oté, Mark'ennovy, Avero).
             </p>
           </div>
         </div>

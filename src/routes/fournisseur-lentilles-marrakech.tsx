@@ -24,7 +24,7 @@ const marrakechCards = [
   {
     icon: Truck,
     title: "Réassort fréquent et réactif",
-    text: "Commandez les trois marques en une seule fois. Nous expédions les références urgentes chaque jour pour maintenir un petit stock chez l'opticien.",
+    text: "Commandez nos marques exclusives (Energy Lens, Aqua Light) et nos marques partenaires en une seule fois. Nous expédions les références urgentes chaque jour pour maintenir un petit stock chez l'opticien.",
   },
 ] as const;
 
@@ -216,6 +216,10 @@ export function MarrakechLandingPage() {
               opticiens de Marrakech dans leur réassort de lentilles journalières et de matériaux à
               haut confort hydrique, adaptés au climat semi-aride et aux étés desséchants. Nous
               proposons également des lentilles avec filtre UV.
+            </p>
+            <p>
+              En plus de nos marques exclusives (Energy Lens, Aqua Light, Celestine), nous
+              distribuons les plus grandes marques partenaires (Oté, Mark'ennovy, Avero).
             </p>
           </div>
         </div>

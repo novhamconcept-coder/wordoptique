@@ -162,7 +162,7 @@ export function BrandCard({
           : "border-[#E4E7EC] p-6 hover:border-[#0B3B6F]"
       }`}
     >
-      <div className="flex h-[48px] w-[120px] items-center justify-center rounded-[6px] bg-[#F2F4F7] px-2 text-center text-[16px] leading-[1.15] font-bold text-[#101828] transition-colors duration-300 group-hover:text-[#0B3B6F]">
+      <div className="flex min-h-[48px] min-w-[120px] max-w-full items-center justify-center rounded-[6px] bg-[#F2F4F7] px-3 py-2 text-center text-[15px] leading-[1.2] font-bold text-[#101828] transition-colors duration-300 group-hover:text-[#0B3B6F]">
         {brand.name}
       </div>
       <p

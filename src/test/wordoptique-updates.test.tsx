@@ -301,17 +301,19 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(stockProof.closest("ul")?.className).not.toContain("sm:flex-row");
 
     expect(
-      screen.getByRole("heading", { level: 2, name: "Nos marques et partenaires" }),
+      screen.getByRole("heading", { level: 2, name: "Notre catalogue professionnel" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { level: 3, name: "Nos marques exclusives" }),
     ).toBeInTheDocument();
-    expect(screen.getAllByText("Energy Lens").length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByText("Aqua Light HM").length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByText("Oté").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("Energy Lens")).toBeInTheDocument();
+    expect(screen.getByText("Energy Lens Color")).toBeInTheDocument();
+    expect(screen.getByText("Aqua Light HM & GP")).toBeInTheDocument();
+    expect(screen.getByText("Celestine")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { level: 3, name: "Nos marques partenaires" }),
     ).toBeInTheDocument();
+    expect(screen.getByText("Oté")).toBeInTheDocument();
     expect(screen.getByText("Avero")).toBeInTheDocument();
     expect(screen.getByText("Mark'ennovy")).toBeInTheDocument();
     expect(screen.getByText("Hera")).toBeInTheDocument();
@@ -320,23 +322,17 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(screen.getByText("Dreamcon")).toBeInTheDocument();
     expect(screen.queryByText("Claria")).not.toBeInTheDocument();
 
-    expect(
-      screen.getByRole("heading", {
-        level: 2,
-        name: "Un catalogue complet pour tous les besoins de vos patients",
-      }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Lentilles spécialisées")).toBeInTheDocument();
-    expect(screen.getByText("Produits d'entretien")).toBeInTheDocument();
-    expect(screen.getByText("Matériel de diagnostic")).toBeInTheDocument();
-
-    const proCatalogSection = container.querySelector("#catalogue-professionnel");
-    expect(proCatalogSection?.textContent).toContain("Energy Lens");
-    expect(proCatalogSection?.textContent).toContain("Aqua Light HM");
-    expect(proCatalogSection?.textContent).toContain("Oté");
-    expect(proCatalogSection?.textContent).not.toContain("Alcon");
-    expect(proCatalogSection?.textContent).not.toContain("CooperVision");
-    expect(proCatalogSection?.textContent).not.toContain("Bausch + Lomb");
+    const marquesSection = container.querySelector("#marques");
+    expect(marquesSection?.textContent).toContain("Energy Lens");
+    expect(marquesSection?.textContent).toContain("Energy Lens Color");
+    expect(marquesSection?.textContent).toContain("Aqua Light HM & GP");
+    expect(marquesSection?.textContent).toContain("Celestine");
+    expect(marquesSection?.textContent).toContain(
+      "Des gammes spécialisées et des produits d'entretien pour compléter votre offre.",
+    );
+    expect(marquesSection?.textContent).not.toContain("Alcon");
+    expect(marquesSection?.textContent).not.toContain("CooperVision");
+    expect(marquesSection?.textContent).not.toContain("Bausch + Lomb");
 
     const qualityImg = screen.getByAltText(
       "Boîte Aqua Light HM avec numéro de lot, date de péremption et marquage CE vérifiés",
@@ -436,6 +432,11 @@ describe("Casablanca localized SEO landing page", () => {
         level: 2,
         name: "Votre partenaire d'approvisionnement à Casablanca",
       }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "En plus de nos marques exclusives (Energy Lens, Aqua Light, Celestine), nous distribuons les plus grandes marques partenaires (Oté, Mark'ennovy, Avero).",
+      ),
     ).toBeInTheDocument();
 
     expect(
@@ -840,10 +841,10 @@ describe("FaqAccordion (CHANGE 2 & FINAL CHECK #5)", () => {
 });
 
 describe("BrandCard (CHANGE 5)", () => {
-  it("renders all 3 exclusive brands and 6 partner brands without duplicating brand name", () => {
-    expect(EXCLUSIVE_BRANDS).toHaveLength(3);
-    expect(PARTNER_BRANDS).toHaveLength(6);
-    expect(BRANDS).toHaveLength(9);
+  it("renders all 4 exclusive brands and 7 partner brands without duplicating brand name", () => {
+    expect(EXCLUSIVE_BRANDS).toHaveLength(4);
+    expect(PARTNER_BRANDS).toHaveLength(7);
+    expect(BRANDS).toHaveLength(11);
     for (const brand of EXCLUSIVE_BRANDS) {
       const { unmount } = render(<BrandCard brand={brand} variant="exclusive" />);
       const link = screen.getByRole("link");

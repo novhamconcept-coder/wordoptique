@@ -14,7 +14,7 @@ const rabatCards = [
   {
     icon: Box,
     title: "Réassort fiable et rapide",
-    text: "Un seul interlocuteur pour vos 3 marques majeures. Commandez à l'unité sur les paramètres rares (toriques, multifocales) sans immobiliser votre trésorerie.",
+    text: "Un seul interlocuteur pour nos marques exclusives (Energy Lens, Aqua Light) et nos grandes marques partenaires. Commandez à l'unité sur les paramètres rares (toriques, multifocales) sans immobiliser votre trésorerie.",
   },
   {
     icon: ShieldCheck,
@@ -207,6 +207,10 @@ export function RabatLandingPage() {
               attention particulière pour les patients travaillant sur écran. Nous proposons
               également des gammes premium (toriques et multifocales) adaptées au pouvoir d'achat de
               certains quartiers comme Souissi ou Hay Riad.
+            </p>
+            <p>
+              En plus de nos marques exclusives (Energy Lens, Aqua Light, Celestine), nous
+              distribuons les plus grandes marques partenaires (Oté, Mark'ennovy, Avero).
             </p>
           </div>
         </div>

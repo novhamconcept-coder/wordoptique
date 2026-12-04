@@ -14,7 +14,7 @@ const casablancaCards = [
   {
     icon: Box,
     title: "Réassort fiable et rapide",
-    text: "Disponibilité garantie sur les paramètres complexes (toriques, multifocales) et les lentilles journalières pour faire face au trafic et à la pollution urbaine.",
+    text: "Disponibilité garantie sur nos marques exclusives (Energy Lens, Aqua Light), les paramètres complexes (toriques, multifocales) et les lentilles journalières pour faire face au trafic et à la pollution urbaine.",
   },
   {
     icon: ShieldCheck,
@@ -206,6 +206,10 @@ export function CasablancaLandingPage() {
               casablancais dans leur réassort de lentilles journalières et mensuelles, avec une
               attention particulière pour les patients travaillant sur écran ou sensibles à la
               pollution.
+            </p>
+            <p>
+              En plus de nos marques exclusives (Energy Lens, Aqua Light, Celestine), nous
+              distribuons les plus grandes marques partenaires (Oté, Mark'ennovy, Avero).
             </p>
           </div>
         </div>

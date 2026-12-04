@@ -266,10 +266,11 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     const { container } = renderWithRouter(<WordOptiqueHome />);
 
     const heroImg = await screen.findByAltText(
-      "Stock de fournitures médicales et boîtes de lentilles WordOptique",
+      "Stock de boîtes de lentilles de contact et blisters stériles WordOptique",
     );
-    expect(heroImg).toHaveAttribute("src", expect.stringContaining("images.unsplash.com"));
+    expect(heroImg).toHaveAttribute("src", "/hero-distribution.jpg");
     expect(heroImg).toHaveAttribute("loading", "lazy");
+    expect(heroImg.className).toContain("lg:h-[540px]");
     expect(heroImg.closest(".hero-image-reveal")).not.toBeNull();
 
     expect(screen.getByText("⚡ Stock réel à Fès · Expédition sous 24h")).toBeInTheDocument();
@@ -289,7 +290,7 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(screen.getByText("Traçabilité des lots")).toBeInTheDocument();
     expect(screen.getByText("20+ ans")).toBeInTheDocument();
     expect(screen.getByText("Expertise opticien")).toBeInTheDocument();
-    expect(heroImg.parentElement?.className).toContain("rounded-[16px]");
+    expect(heroImg.parentElement?.className).toContain("sm:rounded-[16px]");
     expect(heroImg.parentElement?.className).toContain("shadow-[0_20px_40px_rgba(0,0,0,0.08)]");
 
     const stockProof = screen.getByText("Stock réel à Fès · Livraison 24-48h au Maroc");

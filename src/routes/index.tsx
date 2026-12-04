@@ -18,7 +18,7 @@ import { BrandCard, CallButton, WhatsAppButton, WhatsAppMicroCopy } from "@/comp
 import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_HREF, WHATSAPP_LINKS } from "@/lib/contact-links";
 import { EXCLUSIVE_BRANDS, FAQ_ITEMS, PARTNER_BRANDS } from "@/lib/wordoptique-content";
 
-const HERO_MEDICAL_SUPPLIES_IMAGE = "/hero-distribution.jpg";
+const HERO_MEDICAL_SUPPLIES_IMAGE = "/hero-distribution.png";
 const QUALITY_TRACEABILITY_IMAGE = "/produit.png";
 const WAREHOUSE_SHELVES_IMAGE =
   "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=1200&q=80";

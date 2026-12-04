@@ -24,6 +24,7 @@ const HERO_MEDICAL_SUPPLIES_IMAGE =
 const QUALITY_TRACEABILITY_IMAGE = "/produit.png";
 const WAREHOUSE_SHELVES_IMAGE =
   "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=1200&q=80";
+const FOUNDER_PORTRAIT_IMAGE = "/imad.jpg";
 const IMAD_PORTRAIT_IMAGE = "";
 
 const pageTitle =
@@ -426,6 +427,58 @@ export function WordOptiqueHome() {
               decoding="async"
               className="aspect-square w-full object-cover transition-transform duration-300 ease-out hover:scale-[1.03]"
             />
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="dirigeant"
+        className="border-y border-[#E4E7EC] bg-white py-24"
+        aria-labelledby="founder-word-title"
+        data-reveal
+      >
+        <div className="mx-auto w-full max-w-[75rem] px-6">
+          <div className="mx-auto flex max-w-5xl flex-col items-center gap-12 lg:flex-row lg:items-center lg:gap-12">
+            <div
+              data-reveal-item
+              className="mx-auto w-full max-w-[280px] shrink-0 overflow-hidden rounded-[12px] shadow-[0_4px_6px_rgba(0,0,0,0.05)] lg:mx-0"
+            >
+              <img
+                src={FOUNDER_PORTRAIT_IMAGE}
+                alt="Imad Chenouni, Gérant de WordOptique"
+                loading="lazy"
+                decoding="async"
+                className="h-[340px] w-full rounded-[12px] object-cover object-top transition-transform duration-300 ease-out hover:scale-[1.03]"
+              />
+            </div>
+
+            <div data-reveal-item className="flex-1">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#00A99D]">
+                L'EXPERTISE DU DIRIGEANT
+              </p>
+              <h2
+                id="founder-word-title"
+                className="mt-2 text-[28px] leading-[1.3] font-semibold tracking-tight text-[#0B3B6F]"
+              >
+                Un opticien à la tête de WordOptique
+              </h2>
+              <div className="mt-5 space-y-4 text-base leading-[1.7] text-[#475467]">
+                <p>
+                  Dirigé par Imad Chenouni, opticien-optométriste avec plus de 20 ans d'expérience
+                  dans le secteur de l'optique-lunetterie, WordOptique est né d'une volonté simple :
+                  mettre l'expertise du terrain au service des professionnels de la santé visuelle.
+                </p>
+                <p>
+                  Cette connaissance approfondie des besoins des opticiens et des pharmacies nous
+                  permet de sélectionner rigoureusement nos gammes, de garantir la traçabilité de
+                  chaque produit et d'assurer un approvisionnement fiable pour votre officine.
+                </p>
+                <p className="font-semibold text-[#0B3B6F]">
+                  Notre engagement : être votre partenaire de confiance, pas seulement un
+                  fournisseur.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>

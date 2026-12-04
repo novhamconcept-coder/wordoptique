@@ -37,9 +37,6 @@ export const WHATSAPP_LINKS = {
   stickyBar: buildWhatsAppUrl(
     "Bonjour%2C%20je%20suis%20opticien%20et%20je%20souhaite%20recevoir%20le%20catalogue%20professionnel.",
   ),
-  founder: buildWhatsAppMessageUrl(
-    "Bonjour Imad, je suis opticien et je souhaite recevoir le catalogue WordOptique.",
-  ),
 } as const;
 
 export const WHATSAPP_HREF = WHATSAPP_LINKS.hero;

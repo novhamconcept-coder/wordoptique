@@ -37,7 +37,6 @@ import {
   WhatsAppButton,
 } from "@/components/site-shell";
 import { RootComponent } from "@/routes/__root";
-import { FounderAboutPage } from "@/routes/a-propos";
 import { AgadirLandingPage } from "@/routes/fournisseur-lentilles-agadir";
 import { CasablancaLandingPage } from "@/routes/fournisseur-lentilles-casablanca";
 import { MarrakechLandingPage } from "@/routes/fournisseur-lentilles-marrakech";
@@ -50,7 +49,6 @@ function renderWithRouter(ui: React.ReactNode) {
     component: () => <>{ui}</>,
   });
   const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: "/" });
-  const aboutRoute = createRoute({ getParentRoute: () => rootRoute, path: "/a-propos" });
   const contactRoute = createRoute({ getParentRoute: () => rootRoute, path: "/contact" });
   const catalogueRoute = createRoute({ getParentRoute: () => rootRoute, path: "/catalogue-pro" });
   const casablancaRoute = createRoute({
@@ -83,7 +81,6 @@ function renderWithRouter(ui: React.ReactNode) {
   });
   const routeTree = rootRoute.addChildren([
     indexRoute,
-    aboutRoute,
     contactRoute,
     catalogueRoute,
     casablancaRoute,
@@ -155,11 +152,10 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(headerLinks.map((link) => link.textContent)).toEqual([
       "Nos marques",
       "Qualité & Réglementation",
-      "Le Dirigeant",
       "Contact",
     ]);
-    expect(headerLinks[2]).toHaveAttribute("href", "/a-propos");
-    expect(headerLinks[3]).toHaveAttribute("href", "/contact");
+    expect(headerLinks[2]).toHaveAttribute("href", "/contact");
+    expect(screen.queryByText("Le Dirigeant")).not.toBeInTheDocument();
 
     const villesButton = screen.getByRole("button", { name: "Villes" });
     expect(villesButton).toHaveAttribute("aria-expanded", "false");
@@ -190,11 +186,9 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(footerLinks.map((link) => link.textContent)).toEqual([
       "Nos marques",
       "Qualité & Réglementation",
-      "Le Dirigeant",
       "Contact",
     ]);
-    expect(footerLinks[2]).toHaveAttribute("href", "/a-propos");
-    expect(footerLinks[3]).toHaveAttribute("href", "/contact");
+    expect(footerLinks[2]).toHaveAttribute("href", "/contact");
 
     const footerVillesHeading = screen.getByRole("heading", { name: "Villes" });
     const footerVillesList = footerVillesHeading.parentElement?.querySelector("ul");
@@ -1060,73 +1054,50 @@ describe("Client-side navigation scroll reveal", () => {
   });
 });
 
-describe("Founder & CEO page (/a-propos)", () => {
-  it("renders exact founder bio, portrait, career timeline, education, skills, languages, and CTAs", async () => {
-    renderWithRouter(<FounderAboutPage />);
+describe("Homepage founder section (Le mot du dirigeant)", () => {
+  it("renders L'EXPERTISE DU DIRIGEANT above Ils nous font confiance with exact copy and portrait styling", async () => {
+    const { container } = renderWithRouter(<WordOptiqueHome />);
 
-    expect(await screen.findByText("LE DIRIGEANT")).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", {
-        level: 1,
-        name: "Imad Chenouni, un expert de l'optique au service de votre officine",
-      }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Plus de 20 ans d'expérience dans le secteur de l'optique-lunetterie, de la vente à la direction générale.",
-      ),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("L'EXPERTISE DU DIRIGEANT")).toBeInTheDocument();
+    const heading = screen.getByRole("heading", {
+      level: 2,
+      name: "Un opticien à la tête de WordOptique",
+    });
+    expect(heading).toBeInTheDocument();
+    expect(heading.className).toContain("text-[28px]");
+    expect(heading.className).toContain("text-[#0B3B6F]");
 
     const portrait = screen.getByAltText("Imad Chenouni, Gérant de WordOptique");
     expect(portrait).toHaveAttribute("src", "/imad.jpg");
     expect(portrait).toHaveAttribute("loading", "lazy");
-    expect(portrait.className).toContain("h-[380px]");
+    expect(portrait.className).toContain("h-[340px]");
     expect(portrait.className).toContain("object-cover");
-    expect(portrait.className).toContain("object-top");
-    expect(portrait.className).not.toContain("aspect-[3/4]");
-    const caption = screen.getByText("Imad Chenouni, Gérant de WordOptique");
-    expect(caption).toBeInTheDocument();
-    expect(caption.className).toContain("text-[13px]");
-    expect(caption.className).toContain("text-center");
-    expect(caption.className).toContain("mt-3");
+    expect(portrait.className).toContain("rounded-[12px]");
+    expect(portrait.parentElement?.className).toContain("max-w-[280px]");
 
     expect(
-      screen.getByRole("heading", { level: 2, name: "Un parcours dédié à l'optique marocaine" }),
+      screen.getByText(
+        "Dirigé par Imad Chenouni, opticien-optométriste avec plus de 20 ans d'expérience dans le secteur de l'optique-lunetterie, WordOptique est né d'une volonté simple : mettre l'expertise du terrain au service des professionnels de la santé visuelle.",
+      ),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { level: 2, name: "Parcours professionnel" }),
+      screen.getByText(
+        "Cette connaissance approfondie des besoins des opticiens et des pharmacies nous permet de sélectionner rigoureusement nos gammes, de garantir la traçabilité de chaque produit et d'assurer un approvisionnement fiable pour votre officine.",
+      ),
     ).toBeInTheDocument();
-    expect(screen.getByText("Gérant, WordOptique")).toBeInTheDocument();
-    expect(screen.getByText("Directeur Commercial, ABoptique")).toBeInTheDocument();
     expect(
-      screen.getByText("Chef d'Agence, Multi Service Optic Professionnel"),
+      screen.getByText(
+        "Notre engagement : être votre partenaire de confiance, pas seulement un fournisseur.",
+      ),
     ).toBeInTheDocument();
-    expect(screen.getByText("Responsable Commercial, ABoptique")).toBeInTheDocument();
 
-    expect(screen.getByRole("heading", { level: 2, name: "Formation" })).toBeInTheDocument();
-    expect(screen.getByText("Opticien-Optométriste — IPIAB")).toBeInTheDocument();
-    expect(screen.getByText("Formations professionnelles — INDO et ABlens")).toBeInTheDocument();
-
-    expect(screen.getByRole("heading", { level: 2, name: "Compétences clés" })).toBeInTheDocument();
-    expect(screen.getByText("Direction d'entreprise")).toBeInTheDocument();
-    expect(screen.getByText("Optique-lunetterie et lentilles de contact")).toBeInTheDocument();
-
-    expect(screen.getByText("Arabe (langue maternelle)")).toBeInTheDocument();
-    expect(screen.getByText("Français (courant)")).toBeInTheDocument();
-    expect(screen.getByText("Anglais (courant)")).toBeInTheDocument();
-    expect(screen.getByText("Espagnol (courant)")).toBeInTheDocument();
-
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Discutons de vos besoins" }),
-    ).toBeInTheDocument();
-    const whatsappBtn = screen.getByRole("link", { name: "Contacter Imad sur WhatsApp" });
-    expect(whatsappBtn).toHaveAttribute(
-      "href",
-      "https://wa.me/212679613653?text=Bonjour%20Imad%2C%20je%20suis%20opticien%20et%20je%20souhaite%20recevoir%20le%20catalogue%20WordOptique.",
-    );
-    expect(whatsappBtn).toHaveAttribute("href", WHATSAPP_LINKS.founder);
-
-    const callBtn = screen.getByRole("link", { name: "Appeler le 06 79 61 36 53" });
-    expect(callBtn).toHaveAttribute("href", CONTACT_PHONE_HREF);
+    const founderSection = container.querySelector("#dirigeant");
+    const trustHeading = screen.getByRole("heading", {
+      level: 2,
+      name: "Ils nous font confiance",
+    });
+    const trustSection = trustHeading.closest("section");
+    expect(founderSection).not.toBeNull();
+    expect(founderSection?.nextElementSibling).toBe(trustSection);
   });
 });

@@ -10,7 +10,6 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AProposRouteImport } from './routes/a-propos'
 import { Route as CatalogueProRouteImport } from './routes/catalogue-pro'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FournisseurLentillesAgadirRouteImport } from './routes/fournisseur-lentilles-agadir'
@@ -24,11 +23,6 @@ import { Route as FournisseurLentillesSettatRouteImport } from './routes/fournis
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AProposRoute = AProposRouteImport.update({
-  id: '/a-propos',
-  path: '/a-propos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CatalogueProRoute = CatalogueProRouteImport.update({
@@ -86,7 +80,6 @@ const FournisseurLentillesSettatRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/a-propos': typeof AProposRoute
   '/catalogue-pro': typeof CatalogueProRoute
   '/contact': typeof ContactRoute
   '/fournisseur-lentilles-agadir': typeof FournisseurLentillesAgadirRoute
@@ -99,7 +92,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/a-propos': typeof AProposRoute
   '/catalogue-pro': typeof CatalogueProRoute
   '/contact': typeof ContactRoute
   '/fournisseur-lentilles-agadir': typeof FournisseurLentillesAgadirRoute
@@ -113,7 +105,6 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/a-propos': typeof AProposRoute
   '/catalogue-pro': typeof CatalogueProRoute
   '/contact': typeof ContactRoute
   '/fournisseur-lentilles-agadir': typeof FournisseurLentillesAgadirRoute
@@ -128,7 +119,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/a-propos'
     | '/catalogue-pro'
     | '/contact'
     | '/fournisseur-lentilles-agadir'
@@ -141,7 +131,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/a-propos'
     | '/catalogue-pro'
     | '/contact'
     | '/fournisseur-lentilles-agadir'
@@ -154,7 +143,6 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/a-propos'
     | '/catalogue-pro'
     | '/contact'
     | '/fournisseur-lentilles-agadir'
@@ -168,7 +156,6 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AProposRoute: typeof AProposRoute
   CatalogueProRoute: typeof CatalogueProRoute
   ContactRoute: typeof ContactRoute
   FournisseurLentillesAgadirRoute: typeof FournisseurLentillesAgadirRoute
@@ -187,13 +174,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/a-propos': {
-      id: '/a-propos'
-      path: '/a-propos'
-      fullPath: '/a-propos'
-      preLoaderRoute: typeof AProposRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/catalogue-pro': {
@@ -264,7 +244,6 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AProposRoute: AProposRoute,
   CatalogueProRoute: CatalogueProRoute,
   ContactRoute: ContactRoute,
   FournisseurLentillesAgadirRoute: FournisseurLentillesAgadirRoute,

@@ -24,7 +24,7 @@ const HERO_MEDICAL_SUPPLIES_IMAGE =
 const QUALITY_TRACEABILITY_IMAGE = "/produit.png";
 const WAREHOUSE_SHELVES_IMAGE =
   "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=1200&q=80";
-const FOUNDER_PORTRAIT_IMAGE = "/imad.jpg";
+const FOUNDER_PORTRAIT_IMAGE = "/imad.png";
 const IMAD_PORTRAIT_IMAGE = "";
 
 const pageTitle =

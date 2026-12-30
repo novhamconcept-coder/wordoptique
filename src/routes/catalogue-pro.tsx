@@ -57,12 +57,16 @@ function CatalogueProRoute() {
   const { data } = useQuery({
     queryKey: ["catalog-products", sanityConfig?.projectId ?? "local", sanityConfig?.dataset ?? ""],
     queryFn: () => fetchCatalogProducts(sanityConfig),
-    initialData: { products: CATALOG_PRODUCTS, source: "fallback" as const },
+    placeholderData: { products: CATALOG_PRODUCTS, source: "fallback" as const },
     enabled: Boolean(sanityConfig),
-    staleTime: 60_000,
+    staleTime: 15_000,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
   });
 
-  return <CatalogueProPage initialBrandSlug={marque} products={data.products} />;
+  return (
+    <CatalogueProPage initialBrandSlug={marque} products={data?.products ?? CATALOG_PRODUCTS} />
+  );
 }
 
 export function CatalogueProPage({

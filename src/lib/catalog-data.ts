@@ -25,6 +25,7 @@ export type CatalogProduct = {
   isExclusive?: boolean;
   type: string;
   availability: CatalogAvailability;
+  image: string;
   description?: string;
   specs: readonly CatalogSpec[];
   whatsappHref: string;
@@ -43,9 +44,10 @@ export const CATALOG_CATEGORIES: ReadonlyArray<{
   { id: "diagnostic-lunettes", label: "Diagnostic & Lunettes" },
 ];
 
-function createProduct(product: Omit<CatalogProduct, "whatsappHref">): CatalogProduct {
+function createProduct(product: Omit<CatalogProduct, "whatsappHref" | "image">): CatalogProduct {
   return {
     ...product,
+    image: `/catalog/${product.id}.jpg`,
     whatsappHref: buildWhatsAppMessageUrl(
       `Bonjour, je suis opticien et je souhaite recevoir le tarif professionnel et la disponibilité pour ${product.name}.`,
     ),

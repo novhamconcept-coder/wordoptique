@@ -891,6 +891,13 @@ describe("B2B CatalogueProPage (/catalogue-pro)", () => {
     expect(container.textContent).not.toContain("Prix Pack");
     expect(container.textContent).not.toContain("Prix 100 ml");
 
+    const catalogImages = Array.from(container.querySelectorAll("article img"));
+    expect(catalogImages).toHaveLength(32);
+    catalogImages.forEach((img) => {
+      expect(img).toHaveAttribute("src", expect.stringMatching(/^\/catalog\/.+\.jpg$/));
+      expect(img).toHaveAttribute("loading", "lazy");
+    });
+
     // Verify key products across all 3 brochure pages + exclusive collections
     expect(screen.getByRole("heading", { level: 3, name: "AVEO 1-DAY" })).toBeInTheDocument();
     expect(

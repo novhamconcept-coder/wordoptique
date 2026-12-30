@@ -307,31 +307,31 @@ function CatalogProductCard({ product }: { product: CatalogProduct }) {
 
   return (
     <article
-      className={`flex h-full flex-col justify-between rounded-xl border bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
+      className={`group flex h-full flex-col justify-between overflow-hidden rounded-xl border bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
         product.isExclusive ? "border-[#00A99D] ring-1 ring-[#00A99D]/15" : "border-[#E4E7EC]"
       }`}
     >
       <div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#475467]">
-            {product.brand !== product.name
-              ? product.brand
-              : product.isExclusive
-                ? "WordOptique"
-                : "Marque partenaire"}
-          </span>
-          <div className="flex flex-wrap items-center gap-1.5">
+        <div className="relative overflow-hidden border-b border-[#E4E7EC] bg-[#F4F8FB]">
+          <img
+            src={product.image}
+            alt={`${product.name} — ${product.type}`}
+            loading="lazy"
+            decoding="async"
+            className="aspect-[4/3] w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+          />
+          <div className="absolute top-3 right-3 flex flex-wrap justify-end gap-1.5">
             {product.isExclusive && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#00A99D]/30 bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-[#00A99D]">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#00A99D]/30 bg-white/95 px-2.5 py-0.5 text-[11px] font-semibold text-[#00A99D] shadow-xs backdrop-blur-xs">
                 <Sparkles className="size-3" aria-hidden="true" />
                 Exclusif
               </span>
             )}
             <span
-              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold shadow-xs backdrop-blur-xs ${
                 isCustomOrder
-                  ? "border border-[#0B3B6F]/20 bg-[#F2F4F7] text-[#0B3B6F]"
-                  : "border border-[#00A99D]/25 bg-[#00A99D]/10 text-[#0B3B6F]"
+                  ? "border border-[#0B3B6F]/20 bg-white/95 text-[#0B3B6F]"
+                  : "border border-[#00A99D]/25 bg-white/95 text-[#0B3B6F]"
               }`}
             >
               {isCustomOrder ? "Sur commande · 30 jours" : "En stock"}
@@ -339,37 +339,49 @@ function CatalogProductCard({ product }: { product: CatalogProduct }) {
           </div>
         </div>
 
-        <h3 className="mt-3 text-xl leading-7 font-semibold tracking-tight text-[#0B3B6F]">
-          {product.name}
-        </h3>
-        <p className="mt-1 text-sm font-medium text-[#00A99D]">{product.type}</p>
+        <div className="p-6 pb-0">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#475467]">
+            {product.brand !== product.name
+              ? product.brand
+              : product.isExclusive
+                ? "WordOptique"
+                : "Marque partenaire"}
+          </span>
 
-        {product.description && (
-          <p className="mt-3 text-[14px] leading-[1.6] text-[#475467]">{product.description}</p>
-        )}
+          <h3 className="mt-1.5 text-xl leading-7 font-semibold tracking-tight text-[#0B3B6F]">
+            {product.name}
+          </h3>
+          <p className="mt-1 text-sm font-medium text-[#00A99D]">{product.type}</p>
 
-        <dl className="mt-4 space-y-2 border-t border-[#E4E7EC] pt-4 text-[13px] leading-[1.5]">
-          {product.specs.map((spec) => (
-            <div key={spec.label} className="flex flex-col gap-0.5">
-              <dt className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475467]/80">
-                {spec.label}
-              </dt>
-              <dd className="font-medium text-[#101828]">{spec.value}</dd>
-            </div>
-          ))}
-        </dl>
+          {product.description && (
+            <p className="mt-3 text-[14px] leading-[1.6] text-[#475467]">{product.description}</p>
+          )}
+
+          <dl className="mt-4 space-y-2 border-t border-[#E4E7EC] pt-4 text-[13px] leading-[1.5]">
+            {product.specs.map((spec) => (
+              <div key={spec.label} className="flex flex-col gap-0.5">
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475467]/80">
+                  {spec.label}
+                </dt>
+                <dd className="font-medium text-[#101828]">{spec.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
 
-      <div className="mt-6 border-t border-[#E4E7EC] pt-4">
-        <a
-          href={product.whatsappHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#25D366] px-4 text-sm font-semibold text-white shadow-xs transition-all duration-200 hover:bg-[#1ebe5d] hover:shadow-md"
-        >
-          <MessageCircle className="size-4 shrink-0" aria-hidden="true" />
-          Demander le tarif pro
-        </a>
+      <div className="p-6 pt-5">
+        <div className="border-t border-[#E4E7EC] pt-4">
+          <a
+            href={product.whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#25D366] px-4 text-sm font-semibold text-white shadow-xs transition-all duration-200 hover:bg-[#1ebe5d] hover:shadow-md"
+          >
+            <MessageCircle className="size-4 shrink-0" aria-hidden="true" />
+            Demander le tarif pro
+          </a>
+        </div>
       </div>
     </article>
   );

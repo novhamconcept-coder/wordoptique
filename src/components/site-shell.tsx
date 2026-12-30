@@ -153,8 +153,9 @@ export function BrandCard({
   const isExclusive = variant === "exclusive";
 
   return (
-    <a
-      href={`/marques/${brand.slug}`}
+    <Link
+      to="/catalogue-pro"
+      search={{ marque: brand.slug }}
       data-reveal-item
       className={`group flex flex-col items-center justify-center rounded-[8px] border bg-white text-center shadow-xs transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg ${
         isExclusive
@@ -172,7 +173,7 @@ export function BrandCard({
       >
         {brand.detail}
       </p>
-    </a>
+    </Link>
   );
 }
 

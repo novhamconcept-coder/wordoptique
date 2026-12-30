@@ -26,6 +26,7 @@ import {
   MARRAKECH_WHATSAPP_HREF,
   RABAT_WHATSAPP_HREF,
 } from "@/lib/city-pages";
+import { CATALOG_PRODUCTS } from "@/lib/catalog-data";
 import { BRANDS, EXCLUSIVE_BRANDS, FAQ_ITEMS, PARTNER_BRANDS } from "@/lib/wordoptique-content";
 import { callbackRequestSchema } from "@/lib/callback-schema";
 import { CityLandingPage } from "@/components/city-landing-page";
@@ -37,6 +38,7 @@ import {
   WhatsAppButton,
 } from "@/components/site-shell";
 import { RootComponent } from "@/routes/__root";
+import { CatalogueProPage } from "@/routes/catalogue-pro";
 import { AgadirLandingPage } from "@/routes/fournisseur-lentilles-agadir";
 import { CasablancaLandingPage } from "@/routes/fournisseur-lentilles-casablanca";
 import { MarrakechLandingPage } from "@/routes/fournisseur-lentilles-marrakech";
@@ -268,7 +270,7 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     const heroImg = await screen.findByAltText(
       "Stock de boîtes de lentilles de contact et blisters stériles WordOptique",
     );
-    expect(heroImg).toHaveAttribute("src", "/hero-distribution.jpg");
+    expect(heroImg).toHaveAttribute("src", "/hero-distribution.png");
     expect(heroImg).toHaveAttribute("loading", "lazy");
     expect(heroImg.className).toContain("lg:h-[540px]");
     expect(heroImg.closest(".hero-image-reveal")).not.toBeNull();
@@ -314,7 +316,7 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
       screen.getByRole("heading", { level: 3, name: "Nos marques partenaires" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Oté")).toBeInTheDocument();
-    expect(screen.getByText("Avero")).toBeInTheDocument();
+    expect(screen.getByText("Aveo")).toBeInTheDocument();
     expect(screen.getByText("Mark'ennovy")).toBeInTheDocument();
     expect(screen.getByText("Hera")).toBeInTheDocument();
     expect(screen.getByText("Speciality")).toBeInTheDocument();
@@ -435,7 +437,7 @@ describe("Casablanca localized SEO landing page", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "En plus de nos marques exclusives (Energy Lens, Aqua Light, Celestine), nous distribuons les plus grandes marques partenaires (Oté, Mark'ennovy, Avero).",
+        "En plus de nos marques exclusives (Energy Lens, Aqua Light, Celestine), nous distribuons les plus grandes marques partenaires (Oté, Mark'ennovy, Aveo).",
       ),
     ).toBeInTheDocument();
 
@@ -841,14 +843,14 @@ describe("FaqAccordion (CHANGE 2 & FINAL CHECK #5)", () => {
 });
 
 describe("BrandCard (CHANGE 5)", () => {
-  it("renders all 4 exclusive brands and 7 partner brands without duplicating brand name", () => {
+  it("renders all 4 exclusive brands and 7 partner brands linking to /catalogue-pro without duplicating brand name", async () => {
     expect(EXCLUSIVE_BRANDS).toHaveLength(4);
     expect(PARTNER_BRANDS).toHaveLength(7);
     expect(BRANDS).toHaveLength(11);
     for (const brand of EXCLUSIVE_BRANDS) {
-      const { unmount } = render(<BrandCard brand={brand} variant="exclusive" />);
-      const link = screen.getByRole("link");
-      expect(link).toHaveAttribute("href", `/marques/${brand.slug}`);
+      const { unmount } = renderWithRouter(<BrandCard brand={brand} variant="exclusive" />);
+      const link = await screen.findByRole("link");
+      expect(link).toHaveAttribute("href", `/catalogue-pro?marque=${brand.slug}`);
       expect(link.className).toContain("border-[#00A99D]");
       expect(screen.getAllByText(brand.name)).toHaveLength(1);
       expect(screen.getByText(brand.detail)).toBeInTheDocument();
@@ -856,15 +858,84 @@ describe("BrandCard (CHANGE 5)", () => {
       unmount();
     }
     for (const brand of PARTNER_BRANDS) {
-      const { unmount } = render(<BrandCard brand={brand} variant="partner" />);
-      const link = screen.getByRole("link");
-      expect(link).toHaveAttribute("href", `/marques/${brand.slug}`);
+      const { unmount } = renderWithRouter(<BrandCard brand={brand} variant="partner" />);
+      const link = await screen.findByRole("link");
+      expect(link).toHaveAttribute("href", `/catalogue-pro?marque=${brand.slug}`);
       expect(link.className).toContain("border-[#E4E7EC]");
       expect(screen.getAllByText(brand.name)).toHaveLength(1);
       expect(screen.getByText(brand.detail)).toBeInTheDocument();
       expect(link.textContent).not.toContain("###");
       unmount();
     }
+  });
+});
+
+describe("B2B CatalogueProPage (/catalogue-pro)", () => {
+  it("renders all 32 catalog references without public prices, supports category/search/brand filtering and WhatsApp quotes", async () => {
+    expect(CATALOG_PRODUCTS).toHaveLength(32);
+    const { container } = renderWithRouter(<CatalogueProPage />);
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Catalogue professionnel de lentilles, entretien et diagnostic",
+      }),
+    ).toBeInTheDocument();
+
+    expect(screen.getByText("32 références affichées")).toBeInTheDocument();
+    expect(container.textContent).not.toContain("Prix unitaire");
+    expect(container.textContent).not.toContain("Prix Pack");
+    expect(container.textContent).not.toContain("Prix 100 ml");
+
+    // Verify key products across all 3 brochure pages + exclusive collections
+    expect(screen.getByRole("heading", { level: 3, name: "AVEO 1-DAY" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Energy Lens Color" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "Oté One Step" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Mylo (Mark'ennovy)" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "Smartlens" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "Test de Schirmer" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "Celestine" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "Lenticon" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "Dreamcon" })).toBeInTheDocument();
+
+    // Category filter: Marques exclusives
+    fireEvent.click(screen.getByRole("tab", { name: "Marques exclusives" }));
+    expect(screen.getByText("7 références affichées")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "Energy Lens" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "Aqua Light HM" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "Celestine" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 3, name: "AVEO 1-DAY" })).not.toBeInTheDocument();
+
+    // Category filter: All + search query
+    fireEvent.click(screen.getByRole("tab", { name: "Tout le catalogue" }));
+    const searchInput = screen.getByLabelText("Rechercher une référence du catalogue");
+    fireEvent.change(searchInput, { target: { value: "Mylo" } });
+    expect(screen.getByText("1 référence affichée")).toBeInTheDocument();
+    expect(screen.getByText("Mylo (Mark'ennovy)")).toBeInTheDocument();
+    expect(screen.getByText("Sur commande · 30 jours")).toBeInTheDocument();
+
+    const quoteLink = screen.getByRole("link", { name: "Demander le tarif pro" });
+    expect(quoteLink).toHaveAttribute(
+      "href",
+      expect.stringContaining("https://wa.me/212679613653?text="),
+    );
+    expect(quoteLink).toHaveAttribute("href", expect.stringContaining("Mylo"));
+  });
+
+  it("supports initialBrandSlug pre-filtering from homepage brand cards", async () => {
+    renderWithRouter(<CatalogueProPage initialBrandSlug="markennovy" />);
+
+    expect(await screen.findByText("3 références affichées")).toBeInTheDocument();
+    expect(screen.getByText("Mylo (Mark'ennovy)")).toBeInTheDocument();
+    expect(screen.getByText("Quattro (Mark'ennovy)")).toBeInTheDocument();
+    expect(screen.getByText("Saphir RX (Mark'ennovy)")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Effacer" }));
+    expect(screen.getByText("32 références affichées")).toBeInTheDocument();
   });
 });
 

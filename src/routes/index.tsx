@@ -250,7 +250,7 @@ export function WordOptiqueHome() {
                 Des gammes spécialisées et des produits d'entretien pour compléter votre offre.
               </p>
               <p className="mt-2 text-sm font-medium text-[#0B3B6F]">
-                Oté, Avero, Mark'ennovy, Hera, Speciality, Lenticon, Dreamcon.
+                Oté, Aveo, Mark'ennovy, Hera, Speciality, Lenticon, Dreamcon.
               </p>
             </div>
 

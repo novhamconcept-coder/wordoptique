@@ -34,8 +34,8 @@ export const PARTNER_BRANDS: BrandItem[] = [
     detail: "Gamme complète de solutions et nettoyants pour lentilles.",
   },
   {
-    name: "Avero",
-    slug: "avero",
+    name: "Aveo",
+    slug: "aveo",
     detail: "Lentilles souples journalières, 2 semaines et mensuelles.",
   },
   {

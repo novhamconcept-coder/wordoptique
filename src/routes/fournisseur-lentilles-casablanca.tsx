@@ -209,7 +209,7 @@ export function CasablancaLandingPage() {
             </p>
             <p>
               En plus de nos marques exclusives (Energy Lens, Aqua Light, Celestine), nous
-              distribuons les plus grandes marques partenaires (Oté, Mark'ennovy, Avero).
+              distribuons les plus grandes marques partenaires (Oté, Mark'ennovy, Aveo).
             </p>
           </div>
         </div>

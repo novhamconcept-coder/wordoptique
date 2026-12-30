@@ -27,6 +27,7 @@ import {
   RABAT_WHATSAPP_HREF,
 } from "@/lib/city-pages";
 import { CATALOG_PRODUCTS } from "@/lib/catalog-data";
+import { buildSanityImageUrl, fetchCatalogProducts, mapSanityProduct } from "@/lib/sanity";
 import { BRANDS, EXCLUSIVE_BRANDS, FAQ_ITEMS, PARTNER_BRANDS } from "@/lib/wordoptique-content";
 import { callbackRequestSchema } from "@/lib/callback-schema";
 import { CityLandingPage } from "@/components/city-landing-page";
@@ -899,27 +900,31 @@ describe("B2B CatalogueProPage (/catalogue-pro)", () => {
     });
 
     // Verify key products across all 3 brochure pages + exclusive collections
-    expect(screen.getByRole("heading", { level: 3, name: "AVEO 1-DAY" })).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { level: 3, name: "Energy Lens Color" }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 3, name: "Oté One Step" })).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { level: 3, name: "Mylo (Mark'ennovy)" }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 3, name: "Smartlens" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 3, name: "Test de Schirmer" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 3, name: "Celestine" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 3, name: "Lenticon" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 3, name: "Dreamcon" })).toBeInTheDocument();
+    const getCardHeadings = () =>
+      Array.from(container.querySelectorAll("article h3")).map((el) => el.textContent);
+    const allHeadings = getCardHeadings();
+    expect(allHeadings).toEqual(
+      expect.arrayContaining([
+        "AVEO 1-DAY",
+        "Energy Lens Color",
+        "Oté One Step",
+        "Mylo (Mark'ennovy)",
+        "Smartlens",
+        "Test de Schirmer",
+        "Celestine",
+        "Lenticon",
+        "Dreamcon",
+      ]),
+    );
 
     // Category filter: Marques exclusives
     fireEvent.click(screen.getByRole("tab", { name: "Marques exclusives" }));
     expect(screen.getByText("7 références affichées")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 3, name: "Energy Lens" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 3, name: "Aqua Light HM" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 3, name: "Celestine" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { level: 3, name: "AVEO 1-DAY" })).not.toBeInTheDocument();
+    const exclusiveHeadings = getCardHeadings();
+    expect(exclusiveHeadings).toEqual(
+      expect.arrayContaining(["Energy Lens", "Aqua Light HM", "Celestine"]),
+    );
+    expect(exclusiveHeadings).not.toContain("AVEO 1-DAY");
 
     // Category filter: All + search query
     fireEvent.click(screen.getByRole("tab", { name: "Tout le catalogue" }));
@@ -947,6 +952,79 @@ describe("B2B CatalogueProPage (/catalogue-pro)", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Effacer" }));
     expect(screen.getByText("32 références affichées")).toBeInTheDocument();
+  });
+});
+
+describe("Sanity CMS dynamic catalog client", () => {
+  it("optimizes Sanity CDN image URLs with width, auto=format, fit=max, and quality", () => {
+    const raw = "https://cdn.sanity.io/images/abc123/production/energy-lens-2000x1500.png";
+    const optimized = buildSanityImageUrl(raw);
+    expect(optimized).toContain("w=960");
+    expect(optimized).toContain("auto=format");
+    expect(optimized).toContain("fit=max");
+    expect(optimized).toContain("q=85");
+
+    // Non-Sanity URLs pass through unchanged
+    expect(buildSanityImageUrl("/catalog/energy-lens.jpg")).toBe("/catalog/energy-lens.jpg");
+  });
+
+  it("maps Sanity documents to CatalogProduct with HD CDN images and WhatsApp quote URLs", () => {
+    const product = mapSanityProduct({
+      _id: "catalog-energy-lens",
+      slug: "energy-lens",
+      name: "Energy Lens",
+      brand: "Energy Lens",
+      brandSlug: "energy-lens",
+      category: "souples",
+      isExclusive: true,
+      type: "Lentilles souples sphériques",
+      availability: "stock",
+      imageUrl: "https://cdn.sanity.io/images/proj1/production/hd-energy.png",
+      specs: [{ label: "Matériau / H₂O", value: "H₂O : 55%, 45% Methafilcon A" }],
+    });
+
+    expect(product).not.toBeNull();
+    expect(product?.image).toContain("https://cdn.sanity.io/images/proj1/production/hd-energy.png");
+    expect(product?.image).toContain("auto=format");
+    expect(product?.isExclusive).toBe(true);
+    expect(product?.whatsappHref).toContain("https://wa.me/212679613653?text=");
+    expect(product?.whatsappHref).toContain("Energy%20Lens");
+  });
+
+  it("falls back to local 32-product catalog when Sanity is unconfigured and loads live items when configured", async () => {
+    const fallbackResult = await fetchCatalogProducts(null);
+    expect(fallbackResult.source).toBe("fallback");
+    expect(fallbackResult.products).toHaveLength(32);
+
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        result: [
+          {
+            _id: "catalog-energy-lens",
+            slug: "energy-lens",
+            name: "Energy Lens HD",
+            brand: "Energy Lens",
+            brandSlug: "energy-lens",
+            category: "souples",
+            isExclusive: true,
+            type: "Lentilles souples sphériques",
+            availability: "stock",
+            imageUrl: "https://cdn.sanity.io/images/proj1/production/energy-hd.png",
+            specs: [{ label: "H₂O", value: "55%" }],
+          },
+        ],
+      }),
+    }) as unknown as typeof fetch;
+
+    const liveResult = await fetchCatalogProducts(
+      { projectId: "proj1", dataset: "production" },
+      mockFetch,
+    );
+    expect(liveResult.source).toBe("sanity");
+    expect(liveResult.products).toHaveLength(1);
+    expect(liveResult.products[0]?.name).toBe("Energy Lens HD");
+    expect(liveResult.products[0]?.image).toContain("auto=format");
   });
 });
 

@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -18,6 +19,7 @@ import {
   type CatalogProduct,
 } from "@/lib/catalog-data";
 import { WHATSAPP_LINKS } from "@/lib/contact-links";
+import { fetchCatalogProducts, getSanityConfig } from "@/lib/sanity";
 import { BRANDS } from "@/lib/wordoptique-content";
 
 const pageTitle = "Catalogue professionnel B2B — Lentilles, entretien & diagnostic | WordOptique";
@@ -50,28 +52,48 @@ export const Route = createFileRoute("/catalogue-pro")({
 
 function CatalogueProRoute() {
   const { marque } = Route.useSearch();
-  return <CatalogueProPage initialBrandSlug={marque} />;
+  const sanityConfig = getSanityConfig();
+
+  const { data } = useQuery({
+    queryKey: ["catalog-products", sanityConfig?.projectId ?? "local", sanityConfig?.dataset ?? ""],
+    queryFn: () => fetchCatalogProducts(sanityConfig),
+    initialData: { products: CATALOG_PRODUCTS, source: "fallback" as const },
+    enabled: Boolean(sanityConfig),
+    staleTime: 60_000,
+  });
+
+  return <CatalogueProPage initialBrandSlug={marque} products={data.products} />;
 }
 
-export function CatalogueProPage({ initialBrandSlug }: { initialBrandSlug?: string | undefined }) {
+export function CatalogueProPage({
+  initialBrandSlug,
+  products = CATALOG_PRODUCTS,
+}: {
+  initialBrandSlug?: string | undefined;
+  products?: readonly CatalogProduct[];
+}) {
   const [activeCategory, setActiveCategory] = useState<CatalogCategory>("all");
   const [selectedBrandSlug, setSelectedBrandSlug] = useState<string | null>(
     initialBrandSlug ?? null,
   );
   const [query, setQuery] = useState("");
 
+  useEffect(() => {
+    setSelectedBrandSlug(initialBrandSlug ?? null);
+  }, [initialBrandSlug]);
+
   const activeBrandLabel = useMemo(() => {
     if (!selectedBrandSlug) return null;
     const match = BRANDS.find((b) => b.slug === selectedBrandSlug);
     if (match) return match.name;
-    const fromCatalog = CATALOG_PRODUCTS.find((p) => p.brandSlug === selectedBrandSlug);
+    const fromCatalog = products.find((p) => p.brandSlug === selectedBrandSlug);
     return fromCatalog?.brand ?? selectedBrandSlug;
-  }, [selectedBrandSlug]);
+  }, [selectedBrandSlug, products]);
 
   const filteredProducts = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
 
-    return CATALOG_PRODUCTS.filter((product) => {
+    return products.filter((product) => {
       if (selectedBrandSlug && product.brandSlug !== selectedBrandSlug) {
         return false;
       }
@@ -102,15 +124,15 @@ export function CatalogueProPage({ initialBrandSlug }: { initialBrandSlug?: stri
 
       return searchable.includes(normalizedQuery);
     });
-  }, [activeCategory, selectedBrandSlug, query]);
+  }, [activeCategory, selectedBrandSlug, query, products]);
 
   const inStockCount = useMemo(
-    () => CATALOG_PRODUCTS.filter((p) => p.availability === "stock").length,
-    [],
+    () => products.filter((p) => p.availability === "stock").length,
+    [products],
   );
   const customOrderCount = useMemo(
-    () => CATALOG_PRODUCTS.filter((p) => p.availability === "sur-commande").length,
-    [],
+    () => products.filter((p) => p.availability === "sur-commande").length,
+    [products],
   );
 
   const resetFilters = () => {
@@ -304,6 +326,7 @@ export function CatalogueProPage({ initialBrandSlug }: { initialBrandSlug?: stri
 
 function CatalogProductCard({ product }: { product: CatalogProduct }) {
   const isCustomOrder = product.availability === "sur-commande";
+  const isRemoteCdnImage = product.image.startsWith("http");
 
   return (
     <article
@@ -312,13 +335,19 @@ function CatalogProductCard({ product }: { product: CatalogProduct }) {
       }`}
     >
       <div>
-        <div className="relative overflow-hidden border-b border-[#E4E7EC] bg-[#F4F8FB]">
+        <div
+          className={`relative overflow-hidden border-b border-[#E4E7EC] ${
+            isRemoteCdnImage ? "bg-white p-3" : "bg-[#F4F8FB]"
+          }`}
+        >
           <img
             src={product.image}
             alt={`${product.name} — ${product.type}`}
             loading="lazy"
             decoding="async"
-            className="aspect-[4/3] w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+            className={`aspect-[4/3] w-full transition-transform duration-300 ease-out group-hover:scale-[1.03] ${
+              isRemoteCdnImage ? "object-contain" : "object-cover"
+            }`}
           />
           <div className="absolute top-3 right-3 flex flex-wrap justify-end gap-1.5">
             {product.isExclusive && (

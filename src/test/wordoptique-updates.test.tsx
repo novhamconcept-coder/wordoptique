@@ -153,10 +153,12 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     const headerLinks = Array.from(headerNav.querySelectorAll("a"));
     expect(headerLinks.map((link) => link.textContent)).toEqual([
       "Nos marques",
+      "Catalogue",
       "Qualité & Réglementation",
       "Contact",
     ]);
-    expect(headerLinks[2]).toHaveAttribute("href", "/contact");
+    expect(headerLinks[1]).toHaveAttribute("href", "/catalogue-pro");
+    expect(headerLinks[3]).toHaveAttribute("href", "/contact");
     expect(screen.queryByText("Le Dirigeant")).not.toBeInTheDocument();
 
     const villesButton = screen.getByRole("button", { name: "Villes" });
@@ -187,10 +189,12 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     const footerLinks = Array.from(footerNavList?.querySelectorAll("a") ?? []);
     expect(footerLinks.map((link) => link.textContent)).toEqual([
       "Nos marques",
+      "Catalogue",
       "Qualité & Réglementation",
       "Contact",
     ]);
-    expect(footerLinks[2]).toHaveAttribute("href", "/contact");
+    expect(footerLinks[1]).toHaveAttribute("href", "/catalogue-pro");
+    expect(footerLinks[3]).toHaveAttribute("href", "/contact");
 
     const footerVillesHeading = screen.getByRole("heading", { name: "Villes" });
     const footerVillesList = footerVillesHeading.parentElement?.querySelector("ul");

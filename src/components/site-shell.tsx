@@ -23,6 +23,7 @@ type SiteLink = {
 
 const siteLinks: SiteLink[] = [
   { label: "Nos marques", to: "/", hash: "marques" },
+  { label: "Catalogue", to: "/catalogue-pro" },
   { label: "Qualité & Réglementation", to: "/", hash: "qualite" },
   { label: "Contact", to: "/contact" },
 ];
@@ -270,10 +271,10 @@ export function SiteHeader() {
           </Link>
 
           <nav
-            className="hidden items-center justify-center gap-10 lg:flex"
+            className="hidden items-center justify-center gap-7 lg:flex xl:gap-9"
             aria-label="Navigation principale"
           >
-            {siteLinks.slice(0, 2).map((item) => (
+            {siteLinks.slice(0, 3).map((item) => (
               <SiteNavigationLink
                 key={`${item.to}${item.hash ?? ""}`}
                 item={item}
@@ -318,7 +319,7 @@ export function SiteHeader() {
               )}
             </div>
 
-            {siteLinks.slice(2).map((item) => (
+            {siteLinks.slice(3).map((item) => (
               <SiteNavigationLink
                 key={`${item.to}${item.hash ?? ""}`}
                 item={item}
@@ -366,7 +367,7 @@ export function SiteHeader() {
             aria-label="Navigation mobile"
           >
             <div className="mx-auto flex w-full max-w-[75rem] flex-col items-stretch gap-1">
-              {siteLinks.slice(0, 2).map((item) => (
+              {siteLinks.slice(0, 3).map((item) => (
                 <SiteNavigationLink
                   key={`${item.to}${item.hash ?? ""}`}
                   item={item}
@@ -391,7 +392,7 @@ export function SiteHeader() {
                 ))}
               </div>
 
-              {siteLinks.slice(2).map((item) => (
+              {siteLinks.slice(3).map((item) => (
                 <SiteNavigationLink
                   key={`${item.to}${item.hash ?? ""}`}
                   item={item}

@@ -36,6 +36,7 @@ export const Route = createFileRoute("/catalogue-pro")({
     const marque = typeof raw === "string" && raw.trim() ? raw.trim() : undefined;
     return marque ? { marque } : {};
   },
+  loader: async () => fetchCatalogProducts(),
   head: () => ({
     meta: [
       { title: pageTitle },
@@ -52,20 +53,21 @@ export const Route = createFileRoute("/catalogue-pro")({
 
 function CatalogueProRoute() {
   const { marque } = Route.useSearch();
+  const loaderData = Route.useLoaderData();
   const sanityConfig = getSanityConfig();
 
   const { data } = useQuery({
     queryKey: ["catalog-products", sanityConfig?.projectId ?? "local", sanityConfig?.dataset ?? ""],
     queryFn: () => fetchCatalogProducts(sanityConfig),
-    placeholderData: { products: CATALOG_PRODUCTS, source: "fallback" as const },
+    placeholderData: loaderData,
     enabled: Boolean(sanityConfig),
-    staleTime: 15_000,
+    staleTime: 10_000,
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
   });
 
   return (
-    <CatalogueProPage initialBrandSlug={marque} products={data?.products ?? CATALOG_PRODUCTS} />
+    <CatalogueProPage initialBrandSlug={marque} products={data?.products ?? loaderData.products} />
   );
 }
 

@@ -30,8 +30,8 @@ export function FaqAccordion({
         return (
           <div
             key={item.question}
-            className={`mb-2 rounded-[8px] border bg-white transition-colors ${
-              isOpen ? "border-[#0B3B6F]" : "border-[#E4E7EC]"
+            className={`mb-2.5 rounded-xl border bg-white transition-colors ${
+              isOpen ? "border-[#0F172A]" : "border-slate-200 hover:border-slate-300"
             }`}
           >
             <h3 className="m-0">
@@ -41,15 +41,16 @@ export function FaqAccordion({
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => setOpenIndex(isOpen ? null : index)}
-                className={`flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-5 text-left text-[16px] leading-6 font-semibold text-[#101828] ${
+                className={`flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-5 text-left text-[16px] leading-6 font-semibold text-[#0F172A] ${
                   isOpen ? "pb-0" : ""
                 }`}
               >
                 <span>{item.question}</span>
                 <ChevronDown
                   aria-hidden="true"
-                  className={`size-5 shrink-0 text-[#475467] transition-transform duration-200 ${
-                    isOpen ? "rotate-180" : ""
+                  strokeWidth={1.75}
+                  className={`size-5 shrink-0 text-[#64748B] transition-transform duration-200 ${
+                    isOpen ? "rotate-180 text-[#0F172A]" : ""
                   }`}
                 />
               </button>
@@ -59,7 +60,7 @@ export function FaqAccordion({
                 id={panelId}
                 role="region"
                 aria-labelledby={buttonId}
-                className="px-6 pt-4 pb-5 text-[15px] leading-[1.6] text-[#475467]"
+                className="px-6 pt-4 pb-5 text-[15px] leading-[1.65] text-[#64748B]"
               >
                 {item.answer}
               </div>

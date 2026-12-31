@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ChevronDown, Clock3, Mail, MapPin, Menu, MessageCircle, Phone, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -178,11 +179,18 @@ export function BrandCard({
 }
 
 export function StickyMobileActionBar() {
+  const pathname = usePathname();
+
+  // Homepage renders its own GSAP ScrollTrigger sticky bar after scrolling past the hero
+  if (pathname === "/") {
+    return null;
+  }
+
   return (
     <div
       role="region"
       aria-label="Actions rapides"
-      className="fixed right-0 bottom-0 left-0 z-50 border-t border-[#E4E7EC] bg-white px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgba(16,24,40,0.08)] md:hidden"
+      className="fixed right-0 bottom-0 left-0 z-50 border-t border-slate-200/90 bg-white/85 px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-md md:hidden"
     >
       <div className="grid grid-cols-2 gap-2">
         <a
@@ -250,8 +258,8 @@ export function SiteHeader() {
   return (
     <>
       <header
-        className={`fixed top-0 right-0 left-0 z-50 w-full border-b border-[#E4E7EC] bg-white transition-shadow duration-200 ${
-          scrolled ? "shadow-sm" : "shadow-[0_1px_3px_rgba(16,24,40,0.06)]"
+        className={`fixed top-0 right-0 left-0 z-50 w-full border-b border-slate-200/90 bg-white/85 backdrop-blur-md transition-shadow duration-200 ${
+          scrolled ? "shadow-xs" : "shadow-none"
         }`}
       >
         <div className="mx-auto flex h-20 w-full max-w-[1200px] items-center justify-between px-6">

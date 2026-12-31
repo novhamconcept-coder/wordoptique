@@ -211,46 +211,52 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(screen.queryByText("Catalogue pro")).not.toBeInTheDocument();
   });
 
-  it("renders Fès headquarters, catalog section, visual photography, and animations on homepage", async () => {
+  it("renders Awwwards-grade GSAP landing page with Bento Grid, animated stats, grayscale brand showcase, testimonial, and mobile sticky CTA", async () => {
     const { container } = render(<WordOptiqueHome />);
 
     const heroImg = await screen.findByAltText(
       "Stock de boîtes de lentilles de contact et blisters stériles WordOptique",
     );
     expect(heroImg).toHaveAttribute("src", "/hero-distribution.png");
-    expect(heroImg).toHaveAttribute("loading", "lazy");
-    expect(heroImg.className).toContain("lg:h-[540px]");
-    expect(heroImg.closest(".hero-image-reveal")).not.toBeNull();
+    expect(container.querySelector("#hero-section")).not.toBeNull();
+    expect(container.querySelectorAll("[data-hero-line]").length).toBe(3);
 
-    expect(screen.getByText("⚡ Stock réel à Fès · Expédition sous 24h")).toBeInTheDocument();
+    expect(screen.getByText("Stock réel à Fès · Expédition sous 24h au Maroc")).toBeInTheDocument();
 
     const heroHeading = screen.getByRole("heading", {
       level: 1,
-      name: "Distributeur B2B de lentilles de contact au Maroc",
+      name: /Distributeur B2B\s*de lentilles de contact\s*au Maroc\./i,
     });
-    expect(heroHeading.className).toContain("text-[36px]");
-    expect(heroHeading.className).toContain("md:text-[52px]");
-    expect(heroHeading.className).toContain("leading-[1.1]");
-    expect(heroHeading.className).toContain("mb-6");
+    expect(heroHeading.className).toContain("font-display");
+    expect(heroHeading.className).toContain("text-[#0F172A]");
 
-    expect(screen.getByText("24-48h")).toBeInTheDocument();
-    expect(screen.getByText("Délai de livraison")).toBeInTheDocument();
-    expect(screen.getByText("100%")).toBeInTheDocument();
+    // Animated stats counters
+    expect(container.querySelector('[data-counter="20"]')).not.toBeNull();
+    expect(container.querySelector('[data-counter="31"]')).not.toBeNull();
+    expect(container.querySelector('[data-counter="24"]')).not.toBeNull();
+    expect(container.querySelector('[data-counter="48"]')).not.toBeNull();
+    expect(container.querySelector('[data-counter="100"]')).not.toBeNull();
+    expect(screen.getByText("Ans d'expertise")).toBeInTheDocument();
+    expect(screen.getByText("Références en stock")).toBeInTheDocument();
+    expect(screen.getByText("Livraison 24–48h")).toBeInTheDocument();
     expect(screen.getByText("Traçabilité des lots")).toBeInTheDocument();
-    expect(screen.getByText("20+ ans")).toBeInTheDocument();
-    expect(screen.getByText("Expertise opticien")).toBeInTheDocument();
-    expect(heroImg.parentElement?.className).toContain("sm:rounded-[16px]");
-    expect(heroImg.parentElement?.className).toContain("shadow-[0_20px_40px_rgba(0,0,0,0.08)]");
 
-    const stockProof = screen.getByText("Stock réel à Fès · Livraison 24-48h au Maroc");
-    expect(stockProof).toBeInTheDocument();
-    expect(stockProof.closest("li")?.className).toContain("text-[14px]");
-    expect(stockProof.closest("li")?.className).toContain("text-[#475467]");
-    expect(stockProof.closest("ul")?.className).toContain("flex-col");
-    expect(stockProof.closest("ul")?.className).not.toContain("sm:flex-row");
-
+    // Asymmetrical Bento Grid
+    const bentoItems = Array.from(container.querySelectorAll("[data-bento-item]"));
+    expect(bentoItems).toHaveLength(4);
+    expect(bentoItems.filter((el) => el.className.includes("lg:col-span-2"))).toHaveLength(2);
+    expect(bentoItems.filter((el) => el.className.includes("lg:col-span-1"))).toHaveLength(2);
+    expect(screen.getByRole("heading", { level: 3, name: "Stock réel à Fès" })).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { level: 2, name: "Notre catalogue professionnel" }),
+      screen.getByRole("heading", { level: 3, name: "Traçabilité réglementaire" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Prix dégressifs transparents" }),
+    ).toBeInTheDocument();
+
+    // Brand showcase (grayscale -> color hover links)
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Nos marques exclusives & partenaires" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { level: 3, name: "Nos marques exclusives" }),
@@ -272,13 +278,7 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(screen.queryByText("Claria")).not.toBeInTheDocument();
 
     const marquesSection = container.querySelector("#marques");
-    expect(marquesSection?.textContent).toContain("Energy Lens");
-    expect(marquesSection?.textContent).toContain("Energy Lens Color");
-    expect(marquesSection?.textContent).toContain("Aqua Light HM & GP");
-    expect(marquesSection?.textContent).toContain("Celestine");
-    expect(marquesSection?.textContent).toContain(
-      "Des gammes spécialisées et des produits d'entretien pour compléter votre offre.",
-    );
+    expect(marquesSection?.querySelectorAll("[data-brand-cell]").length).toBe(12);
     expect(marquesSection?.textContent).not.toContain("Alcon");
     expect(marquesSection?.textContent).not.toContain("CooperVision");
     expect(marquesSection?.textContent).not.toContain("Bausch + Lomb");
@@ -288,27 +288,23 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     );
     expect(qualityImg).toHaveAttribute("src", "/produit.png");
     expect(qualityImg).toHaveAttribute("loading", "lazy");
-    expect(qualityImg.className).toContain("hover:scale-[1.03]");
 
-    expect(screen.getByText("Un stock réel, à Fès")).toBeInTheDocument();
-    const depotImg = screen.getByAltText("Photo : dépôt WordOptique à Fès");
-    expect(depotImg).toHaveAttribute("src", expect.stringContaining("images.unsplash.com"));
-    expect(depotImg).toHaveAttribute("loading", "lazy");
-    expect(depotImg.closest(".depot-image-reveal")).not.toBeNull();
-    expect(depotImg.className).toContain("hover:scale-[1.03]");
-    expect(depotImg.className).toContain("duration-300");
+    // Staggered How to Order steps
+    expect(container.querySelectorAll("[data-step-item]").length).toBe(3);
 
-    const imadAvatar = screen.getByRole("img", {
-      name: "Imad, responsable des comptes opticiens chez WordOptique",
+    // Testimonial with optician quote
+    expect(screen.getByText(/Karim B\./)).toBeInTheDocument();
+    expect(screen.getByText(/stock dormant de 30%/)).toBeInTheDocument();
+
+    // GSAP Mobile Sticky Bottom CTA bar with glassmorphism & emerald CTA
+    const stickyRegion = screen.getByRole("region", { name: "Actions rapides" });
+    expect(stickyRegion.className).toContain("backdrop-blur-md");
+    expect(stickyRegion.className).toContain("md:hidden");
+    const stickyWaLink = screen.getByRole("link", {
+      name: "Contacter WordOptique sur WhatsApp",
     });
-    expect(imadAvatar.parentElement?.className).toContain("rounded-full");
-    expect(imadAvatar.parentElement?.className).toContain("border-[#00A99D]");
-    expect(imadAvatar.className).toContain("group-hover:scale-[1.03]");
-
-    expect(container.querySelector(".whatsapp-pulse-icon")).not.toBeNull();
-    expect(container.querySelectorAll("[data-reveal-step]").length).toBe(3);
-    expect(container.querySelector(".border-dashed")).not.toBeNull();
-    expect(container.querySelectorAll("[data-reveal]").length).toBeGreaterThanOrEqual(5);
+    expect(stickyWaLink).toHaveAttribute("href", WHATSAPP_LINKS.stickyBar);
+    expect(stickyWaLink.className).toContain("bg-[#10B981]");
   });
 
   it("styles WhatsAppButton with official #25D366 green, hover scale, and Lucide MessageCircle icon", () => {
@@ -740,22 +736,28 @@ describe("Localized SEO city landing pages", () => {
 });
 
 describe("StickyMobileActionBar (CHANGE 1)", () => {
-  it("renders mobile-only sticky bar with call and WhatsApp buttons and aria labels", () => {
-    render(<StickyMobileActionBar />);
-    const region = screen.getByRole("region", { name: "Actions rapides" });
-    expect(region.className).toContain("md:hidden");
-    expect(region.className).toContain("fixed");
+  it("renders mobile-only sticky bar on secondary routes and defers to GSAP sticky bar on homepage", () => {
+    mockPathname = "/contact";
+    try {
+      render(<StickyMobileActionBar />);
+      const region = screen.getByRole("region", { name: "Actions rapides" });
+      expect(region.className).toContain("md:hidden");
+      expect(region.className).toContain("fixed");
+      expect(region.className).toContain("backdrop-blur-md");
 
-    const callLink = screen.getByRole("link", { name: "Appeler WordOptique" });
-    expect(callLink).toHaveAttribute("href", "tel:+212679613653");
-    expect(callLink).toHaveTextContent("📞 Appeler");
+      const callLink = screen.getByRole("link", { name: "Appeler WordOptique" });
+      expect(callLink).toHaveAttribute("href", "tel:+212679613653");
+      expect(callLink).toHaveTextContent("📞 Appeler");
 
-    const whatsappLink = screen.getByRole("link", { name: "Contacter WordOptique sur WhatsApp" });
-    expect(whatsappLink).toHaveAttribute("href", WHATSAPP_LINKS.stickyBar);
-    expect(whatsappLink).toHaveAttribute("target", "_blank");
-    expect(whatsappLink.className).toContain("bg-[#25D366]");
-    expect(whatsappLink.querySelector("svg")).not.toBeNull();
-    expect(whatsappLink).toHaveTextContent("WhatsApp");
+      const whatsappLink = screen.getByRole("link", { name: "Contacter WordOptique sur WhatsApp" });
+      expect(whatsappLink).toHaveAttribute("href", WHATSAPP_LINKS.stickyBar);
+      expect(whatsappLink).toHaveAttribute("target", "_blank");
+      expect(whatsappLink.className).toContain("bg-[#25D366]");
+      expect(whatsappLink.querySelector("svg")).not.toBeNull();
+      expect(whatsappLink).toHaveTextContent("WhatsApp");
+    } finally {
+      mockPathname = "/";
+    }
   });
 });
 
@@ -1106,30 +1108,9 @@ describe("Client-side navigation scroll reveal", () => {
     }));
 
     try {
-      mockPathname = "/";
-      const { container, rerender } = render(
-        <>
-          <ScrollRevealObserver />
-          <WordOptiqueHome />
-        </>,
-      );
-
-      await screen.findByRole("heading", {
-        level: 1,
-        name: "Distributeur B2B de lentilles de contact au Maroc",
-      });
-
-      await waitFor(() => {
-        const revealSections = Array.from(container.querySelectorAll("[data-reveal]"));
-        expect(revealSections.length).toBeGreaterThanOrEqual(5);
-        revealSections.forEach((section) => {
-          expect(section.classList.contains("is-visible")).toBe(true);
-        });
-      });
-
       // Simulate Next.js client navigation to /fournisseur-lentilles-rabat
       mockPathname = "/fournisseur-lentilles-rabat";
-      rerender(
+      const { container, rerender } = render(
         <>
           <ScrollRevealObserver />
           <RabatLandingPage />
@@ -1175,50 +1156,26 @@ describe("Client-side navigation scroll reveal", () => {
   });
 });
 
-describe("Homepage founder section (Le mot du dirigeant)", () => {
-  it("renders L'EXPERTISE DU DIRIGEANT above Ils nous font confiance with exact copy and portrait styling", async () => {
+describe("Homepage founder bento cell (Direction Opticien)", () => {
+  it("renders Imad Chenouni opticien leadership cell inside the homepage Bento Grid", async () => {
     const { container } = render(<WordOptiqueHome />);
 
-    expect(await screen.findByText("L'EXPERTISE DU DIRIGEANT")).toBeInTheDocument();
-    const heading = screen.getByRole("heading", {
-      level: 2,
-      name: "Un opticien à la tête de WordOptique",
-    });
-    expect(heading).toBeInTheDocument();
-    expect(heading.className).toContain("text-[28px]");
-    expect(heading.className).toContain("text-[#0B3B6F]");
+    expect(await screen.findByText("DIRECTION OPTICIEN")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 3,
+        name: "Un opticien à la tête de WordOptique",
+      }),
+    ).toBeInTheDocument();
 
     const portrait = screen.getByAltText("Imad Chenouni, Gérant de WordOptique");
     expect(portrait).toHaveAttribute("src", "/imad.png");
     expect(portrait).toHaveAttribute("loading", "lazy");
-    expect(portrait.className).toContain("h-[340px]");
-    expect(portrait.className).toContain("object-cover");
-    expect(portrait.className).toContain("rounded-[12px]");
-    expect(portrait.parentElement?.className).toContain("max-w-[280px]");
-
+    expect(container.querySelector("#dirigeant")).not.toBeNull();
     expect(
       screen.getByText(
-        "Dirigé par Imad Chenouni, opticien-optométriste avec plus de 20 ans d'expérience dans le secteur de l'optique-lunetterie, WordOptique est né d'une volonté simple : mettre l'expertise du terrain au service des professionnels de la santé visuelle.",
+        "Cette connaissance directe du terrain et des besoins des opticiens et optométristes guide la sélection de nos gammes exclusives et partenaires.",
       ),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Cette connaissance approfondie des besoins des opticiens et des optométristes nous permet de sélectionner rigoureusement nos gammes, de garantir la traçabilité de chaque produit et d'assurer un approvisionnement fiable pour votre cabinet d'optique.",
-      ),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Notre engagement : être votre partenaire de confiance, pas seulement un fournisseur.",
-      ),
-    ).toBeInTheDocument();
-
-    const founderSection = container.querySelector("#dirigeant");
-    const trustHeading = screen.getByRole("heading", {
-      level: 2,
-      name: "Ils nous font confiance",
-    });
-    const trustSection = trustHeading.closest("section");
-    expect(founderSection).not.toBeNull();
-    expect(founderSection?.nextElementSibling).toBe(trustSection);
   });
 });

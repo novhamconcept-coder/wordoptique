@@ -198,9 +198,11 @@ export function EnergyColorClient() {
     return () => ctx.revert();
   }, []);
 
+  const hasSelection = selectedEntries.length > 0;
+
   // Animate floating quick-order bar in when selection becomes non-empty
   useEffect(() => {
-    if (!barRef.current || selectedEntries.length === 0) return;
+    if (!barRef.current || !hasSelection) return;
     const prefersReducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -215,7 +217,7 @@ export function EnergyColorClient() {
     }, barRef);
 
     return () => ctx.revert();
-  }, [selectedEntries.length > 0]);
+  }, [hasSelection]);
 
   return (
     <div ref={rootRef} className="bg-[#FAF9F6] text-[#0F172A]">
@@ -314,29 +316,32 @@ export function EnergyColorClient() {
               </div>
             </div>
 
-            {/* Right Real Black Energy Box + Legend Card */}
+            {/* Right Editorial Model Wearing Energy Color Lenses + Legend Card */}
             <div className="relative flex flex-col items-center">
-              <div
-                ref={boxRef}
-                className="relative flex items-center justify-center will-change-transform"
-              >
+              <div ref={boxRef} className="relative w-full max-w-[430px] will-change-transform">
                 <div
                   aria-hidden="true"
-                  className="absolute inset-4 rounded-full bg-[#D4AF6A]/20 blur-3xl"
+                  className="absolute -inset-4 rounded-[32px] bg-[#D4AF6A]/18 blur-3xl"
                 />
-                <img
-                  src="/energy-color/energy-color-box.png"
-                  alt="Boîte Energy Lens Color — 3 Monthly Disposable par WordOptique"
-                  loading="eager"
-                  decoding="async"
-                  className="relative z-10 h-[270px] w-auto object-contain drop-shadow-[0_28px_48px_rgba(0,0,0,0.65)] sm:h-[320px]"
-                />
+                <div className="relative overflow-hidden rounded-[24px] border border-[#D4AF6A]/35 bg-[#14161D] shadow-[0_28px_65px_rgba(0,0,0,0.6)]">
+                  <img
+                    src="/energy-color/hero-model.jpg"
+                    alt="Modèle portant les lentilles colorées Energy Lens Color par WordOptique"
+                    loading="eager"
+                    decoding="async"
+                    className="aspect-square w-full object-cover object-center transition-transform duration-700 ease-out hover:scale-[1.03]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0B0C10]/80 via-[#0B0C10]/25 to-transparent"
+                  />
+                </div>
               </div>
 
-              {/* Brochure Ring Legend Card */}
+              {/* Brochure Ring Legend Card cleanly overlapping bottom edge */}
               <div
                 data-ec-hero-fade
-                className="mt-7 grid w-full max-w-[420px] grid-cols-1 gap-3 rounded-2xl border border-white/12 bg-white/6 p-4 backdrop-blur-md sm:grid-cols-2"
+                className="relative z-20 -mt-7 grid w-full max-w-[390px] grid-cols-1 gap-3 rounded-2xl border border-white/15 bg-[#12141B]/92 p-4 shadow-[0_18px_40px_rgba(0,0,0,0.45)] backdrop-blur-md sm:grid-cols-2"
               >
                 <div className="flex items-center gap-3">
                   <span
@@ -345,7 +350,7 @@ export function EnergyColorClient() {
                   />
                   <div>
                     <p className="text-xs font-semibold text-white">Avec correction</p>
-                    <p className="text-[11px] text-slate-400">Uniquement -0,50 à -10,00 D.</p>
+                    <p className="text-[11px] text-slate-300">-0,50 à -10,00 D. uniquement</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
@@ -355,7 +360,7 @@ export function EnergyColorClient() {
                   />
                   <div>
                     <p className="text-xs font-semibold text-white">Sans correction</p>
-                    <p className="text-[11px] text-slate-400">Plan (0,00 D.) uniquement</p>
+                    <p className="text-[11px] text-slate-300">Plan (0,00 D.) uniquement</p>
                   </div>
                 </div>
               </div>

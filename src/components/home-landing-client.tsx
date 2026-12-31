@@ -31,7 +31,6 @@ import {
 } from "@/lib/contact-links";
 import { EXCLUSIVE_BRANDS, PARTNER_BRANDS } from "@/lib/wordoptique-content";
 
-const HERO_OPTICAL_PACKSHOT = "/hero-optical-packshot.png";
 const STOCK_DISTRIBUTION_IMAGE = "/hero-distribution.png";
 const QUALITY_TRACEABILITY_IMAGE = "/produit.png";
 const FOUNDER_PORTRAIT_IMAGE = "/imad.png";
@@ -156,7 +155,6 @@ export function HomeLandingClient() {
   const rootRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const heroWatermarkRef = useRef<SVGSVGElement>(null);
-  const heroPackshotRef = useRef<HTMLDivElement>(null);
   const bentoRef = useRef<HTMLElement>(null);
   const brandsRef = useRef<HTMLElement>(null);
   const stepsRef = useRef<HTMLElement>(null);
@@ -233,32 +231,6 @@ export function HomeLandingClient() {
         });
       }
 
-      // Hero floating optical packshot entrance + gentle scrubbed parallax
-      if (heroPackshotRef.current) {
-        gsap.from(heroPackshotRef.current, {
-          y: 36,
-          scale: 0.96,
-          opacity: 0,
-          duration: 1.15,
-          delay: 0.18,
-          ease: "power3.out",
-          clearProps: "transform",
-        });
-
-        if (heroRef.current) {
-          gsap.to(heroPackshotRef.current, {
-            yPercent: -6,
-            ease: "none",
-            scrollTrigger: {
-              trigger: heroRef.current,
-              start: "top top",
-              end: "bottom top",
-              scrub: true,
-            },
-          });
-        }
-      }
-
       // Floating glass testimonial cards staggered reveal
       const quoteCards = gsap.utils.toArray<HTMLElement>("[data-hero-quote]");
       if (quoteCards.length > 0) {
@@ -267,7 +239,7 @@ export function HomeLandingClient() {
           opacity: 0,
           duration: 1,
           stagger: 0.18,
-          delay: 0.4,
+          delay: 0.3,
           ease: "power3.out",
           clearProps: "transform",
         });
@@ -411,7 +383,7 @@ export function HomeLandingClient() {
   return (
     <div ref={rootRef} className="bg-[#FAF9F6] text-[#0F172A]">
       <main id="top" className="relative overflow-x-clip">
-        {/* 1. SPLIT-TONE EDITORIAL HERO WITH FLOATING OPTICAL PACKSHOT */}
+        {/* 1. SPLIT-TONE EDITORIAL HERO */}
         <section
           ref={heroRef}
           id="hero-section"
@@ -421,14 +393,14 @@ export function HomeLandingClient() {
           {/* Right-side full-bleed soft Mint-Teal panel extending behind header */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 right-0 hidden h-[84%] w-[35%] overflow-hidden bg-[#A9D6CD] lg:block xl:w-[36%]"
+            className="pointer-events-none absolute top-0 right-0 hidden h-full w-[38%] overflow-hidden bg-[#A9D6CD] lg:block xl:w-[39%]"
           >
             {/* Subtle concentric optical refraction rings watermark with GSAP parallax */}
             <svg
               ref={heroWatermarkRef}
               viewBox="0 0 460 460"
               fill="none"
-              className="absolute top-6 -right-14 h-[420px] w-[420px] text-white/30 will-change-transform"
+              className="absolute top-12 -right-14 h-[440px] w-[440px] text-white/30 will-change-transform"
             >
               <circle cx="230" cy="230" r="85" stroke="currentColor" strokeWidth="1.5" />
               <circle
@@ -445,9 +417,9 @@ export function HomeLandingClient() {
             </svg>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[1240px] px-6 pt-10 pb-14 lg:min-h-[680px] lg:pt-16 lg:pb-20 xl:min-h-[710px]">
+          <div className="relative z-10 mx-auto grid w-full max-w-[1240px] grid-cols-1 items-center gap-10 px-6 pt-12 pb-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:pt-20 lg:pb-24">
             {/* LEFT EDITORIAL COLUMN */}
-            <div className="relative z-20 max-w-[575px]">
+            <div className="max-w-[600px]">
               {/* Masked Line-by-Line GSAP Heading */}
               <h1
                 id="hero-title"
@@ -535,68 +507,41 @@ export function HomeLandingClient() {
               </div>
             </div>
 
-            {/* CENTER-RIGHT STUDIO FLOATING OPTICAL PACKSHOT (STRADDLING THE SEAM) */}
-            <div
-              ref={heroPackshotRef}
-              data-hero-packshot
-              className="pointer-events-none relative mx-auto mt-10 flex max-w-[360px] items-center justify-center select-none will-change-transform lg:absolute lg:top-1/2 lg:right-[15%] lg:z-10 lg:mt-0 lg:max-w-none lg:-translate-y-1/2 xl:right-[17%]"
-            >
-              {/* Soft grounded studio halo */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-8 bottom-4 h-16 rounded-full bg-[#264065]/12 blur-2xl"
-              />
-              {/* Mobile mint backdrop behind packshot */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-3 top-6 bottom-6 rounded-[28px] bg-[#A9D6CD]/65 lg:hidden"
-              />
-              <img
-                src={HERO_OPTICAL_PACKSHOT}
-                alt="Gammes exclusives WordOptique : Aqua Light HM, Energy Lens Color, Energy Silicone Hydrogel et Energy Toric"
-                loading="eager"
-                decoding="async"
-                className="relative z-10 h-auto w-[310px] object-contain drop-shadow-[0_24px_38px_rgba(38,64,101,0.14)] sm:w-[360px] lg:w-[415px] xl:w-[465px]"
-              />
-            </div>
-
-            {/* FLOATING TRANSLUCENT GLASS TESTIMONIAL CARDS (STAGGERED ON RIGHT) */}
-            <div className="relative z-20 mt-6 grid gap-4 sm:grid-cols-2 lg:pointer-events-none lg:static lg:mt-0 lg:block">
-              {/* Upper-right card over Mint-Teal */}
+            {/* RIGHT COLUMN — STAGGERED FROSTED-GLASS OPTICIAN PROOF CARDS (ZERO OVERLAP) */}
+            <div className="flex flex-col gap-5 sm:grid sm:grid-cols-2 lg:flex lg:flex-col lg:gap-6 lg:pl-6">
               <article
                 data-hero-quote
-                className="pointer-events-auto rounded-2xl border border-white/75 bg-white/78 p-5 shadow-[0_14px_34px_rgba(38,64,101,0.08)] backdrop-blur-md lg:absolute lg:top-[22%] lg:right-6 lg:w-[255px] xl:w-[275px]"
+                className="rounded-2xl border border-white/80 bg-white/85 p-6 shadow-[0_16px_40px_rgba(38,64,101,0.08)] backdrop-blur-md lg:max-w-[360px] lg:self-start"
               >
                 <span
                   aria-hidden="true"
-                  className="font-display block text-[26px] leading-none font-bold text-[#264065]"
+                  className="font-display block text-[28px] leading-none font-bold text-[#264065]"
                 >
                   &ldquo;
                 </span>
-                <p className="mt-1.5 text-[13px] leading-[1.6] text-[#334155]">
+                <p className="mt-2 text-[14px] leading-[1.65] text-[#334155]">
                   {HERO_TESTIMONIALS[0].quote}
                 </p>
-                <p className="mt-3 text-[13px] font-bold text-[#264065]">
+                <p className="mt-4 text-[13px] font-bold text-[#264065]">
                   {HERO_TESTIMONIALS[0].author}
                   <span className="font-normal text-[#64748B]"> · {HERO_TESTIMONIALS[0].role}</span>
                 </p>
               </article>
 
-              {/* Lower-right card overlapping lower seam */}
               <article
                 data-hero-quote
-                className="pointer-events-auto rounded-2xl border border-white/75 bg-white/85 p-5 shadow-[0_14px_34px_rgba(38,64,101,0.08)] backdrop-blur-md lg:absolute lg:right-[9%] lg:bottom-8 lg:w-[265px] xl:right-[11%] xl:w-[285px]"
+                className="rounded-2xl border border-white/80 bg-white/88 p-6 shadow-[0_16px_40px_rgba(38,64,101,0.08)] backdrop-blur-md lg:max-w-[360px] lg:self-end"
               >
                 <span
                   aria-hidden="true"
-                  className="font-display block text-[26px] leading-none font-bold text-[#264065]"
+                  className="font-display block text-[28px] leading-none font-bold text-[#264065]"
                 >
                   &ldquo;
                 </span>
-                <p className="mt-1.5 text-[13px] leading-[1.6] text-[#334155]">
+                <p className="mt-2 text-[14px] leading-[1.65] text-[#334155]">
                   {HERO_TESTIMONIALS[1].quote}
                 </p>
-                <p className="mt-3 text-[13px] font-bold text-[#264065]">
+                <p className="mt-4 text-[13px] font-bold text-[#264065]">
                   {HERO_TESTIMONIALS[1].author}
                   <span className="font-normal text-[#64748B]"> · {HERO_TESTIMONIALS[1].role}</span>
                 </p>

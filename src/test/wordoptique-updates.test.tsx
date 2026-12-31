@@ -210,14 +210,11 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(screen.queryByText("Catalogue pro")).not.toBeInTheDocument();
   });
 
-  it("renders split-tone editorial Hero with optical packshot, floating glass quotes, 3-stat card, balanced Bento Grid, grayscale brand showcase, and mobile sticky CTA", async () => {
+  it("renders split-tone editorial Hero with floating glass quotes, 3-stat card, balanced Bento Grid, grayscale brand showcase, and mobile sticky CTA", async () => {
     const { container } = render(<WordOptiqueHome />);
 
-    const heroImg = await screen.findByAltText(
-      "Gammes exclusives WordOptique : Aqua Light HM, Energy Lens Color, Energy Silicone Hydrogel et Energy Toric",
-    );
-    expect(heroImg).toHaveAttribute("src", "/hero-optical-packshot.png");
     expect(container.querySelector("#hero-section")).not.toBeNull();
+    expect(container.querySelector("#hero-section img")).toBeNull();
     expect(container.querySelectorAll("[data-hero-line]").length).toBe(3);
 
     const heroHeading = container.querySelector("h1");

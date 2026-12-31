@@ -213,8 +213,11 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
   it("renders split-tone editorial Hero with floating glass quotes, 3-stat card, balanced Bento Grid, grayscale brand showcase, and mobile sticky CTA", async () => {
     const { container } = render(<WordOptiqueHome />);
 
+    const heroImg = await screen.findByAltText(
+      "Rayonnages de stock réel WordOptique à Fès : Aqua Light HM, Energy Lens et Energy Lens Color",
+    );
+    expect(heroImg).toHaveAttribute("src", "/hero-wordoptique-stock.jpg");
     expect(container.querySelector("#hero-section")).not.toBeNull();
-    expect(container.querySelector("#hero-section img")).toBeNull();
     expect(container.querySelectorAll("[data-hero-line]").length).toBe(3);
 
     const heroHeading = container.querySelector("h1");

@@ -31,6 +31,7 @@ import {
 } from "@/lib/contact-links";
 import { EXCLUSIVE_BRANDS, PARTNER_BRANDS } from "@/lib/wordoptique-content";
 
+const HERO_STOCK_IMAGE = "/hero-wordoptique-stock.jpg";
 const STOCK_DISTRIBUTION_IMAGE = "/hero-distribution.png";
 const QUALITY_TRACEABILITY_IMAGE = "/produit.png";
 const FOUNDER_PORTRAIT_IMAGE = "/imad.png";
@@ -231,15 +232,29 @@ export function HomeLandingClient() {
         });
       }
 
+      // Hero visual frame subtle scale/fade entrance
+      const heroVisual = rootRef.current?.querySelector<HTMLElement>("[data-hero-visual]");
+      if (heroVisual) {
+        gsap.from(heroVisual, {
+          y: 28,
+          scale: 0.97,
+          opacity: 0,
+          duration: 1.05,
+          delay: 0.16,
+          ease: "power3.out",
+          clearProps: "transform",
+        });
+      }
+
       // Floating glass testimonial cards staggered reveal
       const quoteCards = gsap.utils.toArray<HTMLElement>("[data-hero-quote]");
       if (quoteCards.length > 0) {
         gsap.from(quoteCards, {
-          y: 30,
+          y: 26,
           opacity: 0,
-          duration: 1,
-          stagger: 0.18,
-          delay: 0.3,
+          duration: 0.95,
+          stagger: 0.14,
+          delay: 0.34,
           ease: "power3.out",
           clearProps: "transform",
         });
@@ -417,9 +432,9 @@ export function HomeLandingClient() {
             </svg>
           </div>
 
-          <div className="relative z-10 mx-auto grid w-full max-w-[1240px] grid-cols-1 items-center gap-10 px-6 pt-12 pb-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:pt-20 lg:pb-24">
+          <div className="relative z-10 mx-auto grid w-full max-w-[1240px] grid-cols-1 items-center gap-10 px-6 pt-12 pb-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:pt-20 lg:pb-24">
             {/* LEFT EDITORIAL COLUMN */}
-            <div className="max-w-[600px]">
+            <div className="max-w-[580px]">
               {/* Masked Line-by-Line GSAP Heading */}
               <h1
                 id="hero-title"
@@ -507,45 +522,75 @@ export function HomeLandingClient() {
               </div>
             </div>
 
-            {/* RIGHT COLUMN — STAGGERED FROSTED-GLASS OPTICIAN PROOF CARDS (ZERO OVERLAP) */}
-            <div className="flex flex-col gap-5 sm:grid sm:grid-cols-2 lg:flex lg:flex-col lg:gap-6 lg:pl-6">
-              <article
-                data-hero-quote
-                className="rounded-2xl border border-white/80 bg-white/85 p-6 shadow-[0_16px_40px_rgba(38,64,101,0.08)] backdrop-blur-md lg:max-w-[360px] lg:self-start"
+            {/* RIGHT COLUMN — SEAMLESS FRAMED STOCK PHOTO + FROSTED-GLASS PROOF CARDS */}
+            <div className="relative flex flex-col">
+              <div
+                data-hero-visual
+                className="relative overflow-hidden rounded-[24px] border-[6px] border-white/95 bg-white shadow-[0_24px_60px_rgba(38,64,101,0.14)] will-change-transform"
               >
-                <span
-                  aria-hidden="true"
-                  className="font-display block text-[28px] leading-none font-bold text-[#264065]"
-                >
-                  &ldquo;
-                </span>
-                <p className="mt-2 text-[14px] leading-[1.65] text-[#334155]">
-                  {HERO_TESTIMONIALS[0].quote}
-                </p>
-                <p className="mt-4 text-[13px] font-bold text-[#264065]">
-                  {HERO_TESTIMONIALS[0].author}
-                  <span className="font-normal text-[#64748B]"> · {HERO_TESTIMONIALS[0].role}</span>
-                </p>
-              </article>
+                <img
+                  src={HERO_STOCK_IMAGE}
+                  alt="Rayonnages de stock réel WordOptique à Fès : Aqua Light HM, Energy Lens et Energy Lens Color"
+                  loading="eager"
+                  decoding="async"
+                  className="aspect-[4/3] w-full object-cover object-center transition-transform duration-700 ease-out hover:scale-[1.025]"
+                />
+                {/* Subtle glass live-stock badge inside top-left corner */}
+                <div className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full border border-white/75 bg-white/88 px-3.5 py-1.5 text-xs font-semibold text-[#264065] shadow-xs backdrop-blur-md">
+                  <span className="relative flex size-2" aria-hidden="true">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-70" />
+                    <span className="relative inline-flex size-2 rounded-full bg-[#10B981]" />
+                  </span>
+                  <span>Stock réel à Fès · Expédition 24–48h</span>
+                </div>
+              </div>
 
-              <article
-                data-hero-quote
-                className="rounded-2xl border border-white/80 bg-white/88 p-6 shadow-[0_16px_40px_rgba(38,64,101,0.08)] backdrop-blur-md lg:max-w-[360px] lg:self-end"
-              >
-                <span
-                  aria-hidden="true"
-                  className="font-display block text-[28px] leading-none font-bold text-[#264065]"
+              {/* Clean overlapping bottom frosted-glass optician cards — zero collision with products or navbar */}
+              <div className="relative z-20 -mt-8 grid grid-cols-1 gap-3.5 px-3 sm:grid-cols-2 sm:px-5">
+                <article
+                  data-hero-quote
+                  className="rounded-2xl border border-white/85 bg-white/90 p-4 shadow-[0_14px_34px_rgba(38,64,101,0.10)] backdrop-blur-md"
                 >
-                  &ldquo;
-                </span>
-                <p className="mt-2 text-[14px] leading-[1.65] text-[#334155]">
-                  {HERO_TESTIMONIALS[1].quote}
-                </p>
-                <p className="mt-4 text-[13px] font-bold text-[#264065]">
-                  {HERO_TESTIMONIALS[1].author}
-                  <span className="font-normal text-[#64748B]"> · {HERO_TESTIMONIALS[1].role}</span>
-                </p>
-              </article>
+                  <span
+                    aria-hidden="true"
+                    className="font-display block text-[22px] leading-none font-bold text-[#264065]"
+                  >
+                    &ldquo;
+                  </span>
+                  <p className="mt-1 text-[12.5px] leading-[1.55] text-[#334155]">
+                    {HERO_TESTIMONIALS[0].quote}
+                  </p>
+                  <p className="mt-2.5 text-[12px] font-bold text-[#264065]">
+                    {HERO_TESTIMONIALS[0].author}
+                    <span className="font-normal text-[#64748B]">
+                      {" "}
+                      · {HERO_TESTIMONIALS[0].role}
+                    </span>
+                  </p>
+                </article>
+
+                <article
+                  data-hero-quote
+                  className="rounded-2xl border border-white/85 bg-white/90 p-4 shadow-[0_14px_34px_rgba(38,64,101,0.10)] backdrop-blur-md"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="font-display block text-[22px] leading-none font-bold text-[#264065]"
+                  >
+                    &ldquo;
+                  </span>
+                  <p className="mt-1 text-[12.5px] leading-[1.55] text-[#334155]">
+                    {HERO_TESTIMONIALS[1].quote}
+                  </p>
+                  <p className="mt-2.5 text-[12px] font-bold text-[#264065]">
+                    {HERO_TESTIMONIALS[1].author}
+                    <span className="font-normal text-[#64748B]">
+                      {" "}
+                      · {HERO_TESTIMONIALS[1].role}
+                    </span>
+                  </p>
+                </article>
+              </div>
             </div>
           </div>
         </section>

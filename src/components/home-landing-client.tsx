@@ -32,7 +32,6 @@ import {
 import { EXCLUSIVE_BRANDS, PARTNER_BRANDS } from "@/lib/wordoptique-content";
 
 const HERO_STOCK_IMAGE = "/hero-wordoptique-stock.jpg";
-const STOCK_DISTRIBUTION_IMAGE = "/hero-distribution.png";
 const QUALITY_TRACEABILITY_IMAGE = "/produit.png";
 const FOUNDER_PORTRAIT_IMAGE = "/imad.png";
 const HERO_WHATSAPP_URL =
@@ -102,6 +101,20 @@ const DISPATCH_CORRIDORS = [
   { city: "Fès", role: "Dépôt central", delay: "Stock réel" },
   { city: "Casa & Rabat", role: "Axe prioritaire", delay: "24–48h" },
   { city: "National", role: "Tout le Maroc", delay: "48–72h" },
+] as const;
+
+const STOCK_GUARANTEES = [
+  "Expédition quotidienne depuis Fès (Lun–Ven)",
+  "Réassort en flux tendu sans immobiliser votre trésorerie",
+  "Confirmation et suivi direct de votre colis sur WhatsApp",
+] as const;
+
+const CITY_DISPATCH_SCHEDULE = [
+  { city: "Fès & Meknès", delay: "24h", href: "/contact" },
+  { city: "Casablanca", delay: "24–48h", href: "/fournisseur-lentilles-casablanca" },
+  { city: "Rabat, Salé & Témara", delay: "24–48h", href: "/fournisseur-lentilles-rabat" },
+  { city: "Marrakech", delay: "48h", href: "/fournisseur-lentilles-marrakech" },
+  { city: "Agadir & Souss-Massa", delay: "48h", href: "/fournisseur-lentilles-agadir" },
 ] as const;
 
 const TRACEABILITY_CHECKS = ["N° de lot vérifié", "Péremption contrôlée", "Marquage CE"] as const;
@@ -622,12 +635,12 @@ export function HomeLandingClient() {
 
             {/* Natural auto-row Bento Grid — eliminates empty vertical voids */}
             <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
-              {/* BENTO BOX 1 (col-span-2): Stock Réel à Fès — 2-col internal layout with real stock visual */}
+              {/* BENTO BOX 1 (col-span-2): Stock Réel à Fès — Dense 2-col layout with Morocco dispatch schedule */}
               <article
                 data-bento-item
-                className="relative grid grid-cols-1 gap-6 overflow-hidden rounded-2xl border border-slate-200 bg-white p-7 transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-2 lg:grid-cols-[1.15fr_0.85fr] lg:p-8"
+                className="relative grid grid-cols-1 gap-6 overflow-hidden rounded-2xl border border-slate-200 bg-white p-7 transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-2 lg:grid-cols-[1.12fr_0.88fr] lg:p-8"
               >
-                <div className="flex flex-col justify-between gap-6">
+                <div className="flex flex-col justify-between gap-5">
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="inline-flex size-10 items-center justify-center rounded-xl bg-[#E6F4F1] text-[#264065]">
@@ -652,9 +665,23 @@ export function HomeLandingClient() {
                     </h3>
                     <p className="mt-2.5 text-[14.5px] leading-[1.68] text-[#64748B]">
                       Notre dépôt central à Fès est approvisionné en continu par circuit officiel.
-                      Ce que vous commandez est disponible immédiatement sur étagère et expédié en
-                      24–48h partout au Maroc.
+                      Ce que vous commandez est disponible immédiatement sur étagère et expédié
+                      partout au Maroc.
                     </p>
+
+                    <ul className="mt-5 space-y-2.5 border-t border-slate-100 pt-5">
+                      {STOCK_GUARANTEES.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-start gap-2.5 text-[13.5px] leading-5 font-medium text-[#264065]"
+                        >
+                          <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-[#E6F4F1] text-[#10B981]">
+                            <Check className="size-2.5" strokeWidth={2.5} aria-hidden="true" />
+                          </span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
 
                   {/* Dispatch Corridor Strip */}
@@ -675,21 +702,55 @@ export function HomeLandingClient() {
                   </div>
                 </div>
 
-                {/* Right Real Inventory Photo — removes empty void & proves physical stock */}
-                <div className="relative overflow-hidden rounded-xl border border-slate-200/90 bg-slate-100">
-                  <img
-                    src={STOCK_DISTRIBUTION_IMAGE}
-                    alt="Stock réel de boîtes de lentilles et blisters WordOptique au dépôt de Fès"
-                    loading="lazy"
-                    decoding="async"
-                    className="h-[220px] w-full object-cover object-center transition-transform duration-500 ease-out hover:scale-[1.03] lg:h-full"
-                  />
-                  <div className="absolute right-3 bottom-3 left-3 rounded-lg border border-white/25 bg-[#264065]/85 px-3 py-2 text-white backdrop-blur-md">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#A9D6CD]">
-                      DÉPÔT CENTRAL · FÈS
+                {/* Right Column: Live Morocco Dispatch Timetable (Zero duplicate photo, zero dead space) */}
+                <div className="flex flex-col justify-between rounded-xl border border-[#CBE7E0] bg-[#F4FAF8] p-5">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 border-b border-[#CBE7E0]/80 pb-3.5">
+                      <div>
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#10B981]">
+                          HUB LOGISTIQUE · FÈS
+                        </p>
+                        <p className="mt-0.5 text-sm font-bold text-[#264065]">
+                          Délais d&apos;expédition par ville
+                        </p>
+                      </div>
+                      <Truck
+                        className="size-4 shrink-0 text-[#264065]"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                    </div>
+
+                    <ul className="mt-3 divide-y divide-[#CBE7E0]/60">
+                      {CITY_DISPATCH_SCHEDULE.map((row) => (
+                        <li key={row.city}>
+                          <Link
+                            href={row.href}
+                            className="group flex items-center justify-between gap-2 py-2.5 text-[13px] transition-colors hover:text-[#10B981]"
+                          >
+                            <span className="font-medium text-[#264065] group-hover:text-[#10B981]">
+                              {row.city}
+                            </span>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#10B981] ring-1 ring-[#CBE7E0]">
+                              {row.delay}
+                              <ArrowUpRight
+                                className="size-3 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                                strokeWidth={2}
+                                aria-hidden="true"
+                              />
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="mt-4 rounded-lg bg-[#264065] px-3.5 py-2.5 text-white">
+                    <p className="text-[11.5px] leading-4 font-medium text-[#A9D6CD]">
+                      31+ références en stock réel
                     </p>
-                    <p className="text-xs font-medium text-white">
-                      31+ références prêtes à l&apos;expédition
+                    <p className="mt-0.5 text-xs font-semibold text-white">
+                      Commande validée avant 15h → départ le jour même
                     </p>
                   </div>
                 </div>
@@ -821,6 +882,26 @@ export function HomeLandingClient() {
                     Grille tarifaire B2B confidentielle pour préserver vos marges en magasin, avec
                     remises par palier dès 10 boîtes et conditions dédiées aux volumes récurrents.
                   </p>
+
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {[
+                      "Mixage libre des marques",
+                      "Facturation pro conforme",
+                      "Aucun tarif affiché au grand public",
+                    ].map((perk) => (
+                      <span
+                        key={perk}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-[#FAF9F6] px-3 py-1 text-xs font-medium text-[#264065]"
+                      >
+                        <Check
+                          className="size-3 text-[#10B981]"
+                          strokeWidth={2.25}
+                          aria-hidden="true"
+                        />
+                        {perk}
+                      </span>
+                    ))}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

@@ -290,10 +290,10 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(marquesSection?.textContent).not.toContain("CooperVision");
     expect(marquesSection?.textContent).not.toContain("Bausch + Lomb");
 
-    const stockImg = screen.getByAltText(
-      "Stock réel de boîtes de lentilles et blisters WordOptique au dépôt de Fès",
-    );
-    expect(stockImg).toHaveAttribute("src", "/hero-distribution.png");
+    expect(screen.getByText("Délais d'expédition par ville")).toBeInTheDocument();
+    expect(
+      screen.getByText("Commande validée avant 15h → départ le jour même"),
+    ).toBeInTheDocument();
 
     const qualityImg = screen.getByAltText(
       "Boîte Aqua Light HM avec numéro de lot, date de péremption et marquage CE vérifiés",

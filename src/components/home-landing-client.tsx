@@ -553,10 +553,10 @@ export function HomeLandingClient() {
               />
               <img
                 src={HERO_OPTICAL_PACKSHOT}
-                alt="Boîtes de lentilles de contact, blisters stériles et solution d'entretien WordOptique"
+                alt="Gammes exclusives WordOptique : Aqua Light HM, Energy Lens Color, Energy Silicone Hydrogel et Energy Toric"
                 loading="eager"
                 decoding="async"
-                className="relative z-10 h-auto w-[300px] object-contain drop-shadow-[0_24px_38px_rgba(38,64,101,0.14)] sm:w-[340px] lg:w-[395px] xl:w-[445px]"
+                className="relative z-10 h-auto w-[310px] object-contain drop-shadow-[0_24px_38px_rgba(38,64,101,0.14)] sm:w-[360px] lg:w-[415px] xl:w-[465px]"
               />
             </div>
 

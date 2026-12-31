@@ -214,7 +214,7 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     const { container } = render(<WordOptiqueHome />);
 
     const heroImg = await screen.findByAltText(
-      "Boîtes de lentilles de contact, blisters stériles et solution d'entretien WordOptique",
+      "Gammes exclusives WordOptique : Aqua Light HM, Energy Lens Color, Energy Silicone Hydrogel et Energy Toric",
     );
     expect(heroImg).toHaveAttribute("src", "/hero-optical-packshot.png");
     expect(container.querySelector("#hero-section")).not.toBeNull();

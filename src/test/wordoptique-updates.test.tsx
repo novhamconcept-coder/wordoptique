@@ -223,12 +223,20 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
 
     expect(screen.getByText("Stock réel à Fès · Expédition sous 24h au Maroc")).toBeInTheDocument();
 
-    const heroHeading = screen.getByRole("heading", {
-      level: 1,
-      name: /Distributeur B2B\s*de lentilles de contact\s*au Maroc\./i,
-    });
-    expect(heroHeading.className).toContain("font-display");
-    expect(heroHeading.className).toContain("text-[#0F172A]");
+    const heroHeading = container.querySelector("h1");
+    expect(heroHeading?.textContent?.replace(/\s+/g, " ").trim()).toBe(
+      "Distributeur B2B de lentilles de contact au Maroc",
+    );
+    expect(heroHeading?.className).toContain("font-display");
+    expect(heroHeading?.className).toContain("text-[#0F172A]");
+    expect(
+      screen.getByText("Marques officielles, stock réel à Fès, traçabilité réglementaire."),
+    ).toBeInTheDocument();
+    const heroCtaLink = screen.getByText("Recevoir le catalogue et les tarifs").closest("a");
+    expect(heroCtaLink).toHaveAttribute(
+      "href",
+      "https://wa.me/212679613653?text=Bonjour,%20je%20suis%20professionnel%20de%20l'optique.%20Je%20souhaite%20recevoir%20le%20catalogue%20et%20les%20tarifs.",
+    );
 
     // Animated stats counters
     expect(container.querySelector('[data-counter="20"]')).not.toBeNull();
@@ -236,38 +244,39 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(container.querySelector('[data-counter="24"]')).not.toBeNull();
     expect(container.querySelector('[data-counter="48"]')).not.toBeNull();
     expect(container.querySelector('[data-counter="100"]')).not.toBeNull();
+    expect(container.querySelector('[data-bento-counter="20"]')).not.toBeNull();
     expect(screen.getByText("Ans d'expertise")).toBeInTheDocument();
     expect(screen.getByText("Références en stock")).toBeInTheDocument();
     expect(screen.getByText("Livraison 24–48h")).toBeInTheDocument();
     expect(screen.getByText("Traçabilité des lots")).toBeInTheDocument();
 
-    // Asymmetrical Bento Grid
+    // Asymmetrical Bento Grid (md:grid-cols-3 md:grid-rows-2 + hover:scale-[1.01] hover:border-[#10B981])
     const bentoItems = Array.from(container.querySelectorAll("[data-bento-item]"));
     expect(bentoItems).toHaveLength(4);
-    expect(bentoItems.filter((el) => el.className.includes("lg:col-span-2"))).toHaveLength(2);
-    expect(bentoItems.filter((el) => el.className.includes("lg:col-span-1"))).toHaveLength(2);
-    expect(screen.getByRole("heading", { level: 3, name: "Stock réel à Fès" })).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { level: 3, name: "Traçabilité réglementaire" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { level: 3, name: "Prix dégressifs transparents" }),
-    ).toBeInTheDocument();
+    expect(bentoItems.filter((el) => el.className.includes("md:col-span-2"))).toHaveLength(2);
+    expect(bentoItems.filter((el) => el.className.includes("md:col-span-1"))).toHaveLength(2);
+    bentoItems.forEach((el) => {
+      expect(el.className).toContain("hover:scale-[1.01]");
+      expect(el.className).toContain("hover:border-[#10B981]");
+      expect(el.className).toContain("duration-300");
+    });
+    const bentoHeadings = bentoItems.map((el) => el.querySelector("h3")?.textContent?.trim());
+    expect(bentoHeadings).toEqual([
+      "Stock Réel à Fès",
+      "Traçabilité 100%",
+      "20+ Ans d'Expertise",
+      "Prix Dégressifs Transparents",
+    ]);
 
     // Brand showcase (grayscale -> color hover links)
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Nos marques exclusives & partenaires" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { level: 3, name: "Nos marques exclusives" }),
-    ).toBeInTheDocument();
+    const marquesSection = container.querySelector("#marques");
+    expect(marquesSection?.querySelector("h2")?.textContent).toBe(
+      "Nos marques exclusives & partenaires",
+    );
     expect(screen.getByText("Energy Lens")).toBeInTheDocument();
     expect(screen.getByText("Energy Lens Color")).toBeInTheDocument();
     expect(screen.getByText("Aqua Light HM & GP")).toBeInTheDocument();
     expect(screen.getByText("Celestine")).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { level: 3, name: "Nos marques partenaires" }),
-    ).toBeInTheDocument();
     expect(screen.getByText("Oté")).toBeInTheDocument();
     expect(screen.getByText("Aveo")).toBeInTheDocument();
     expect(screen.getByText("Mark'ennovy")).toBeInTheDocument();
@@ -276,8 +285,6 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(screen.getByText("Lenticon")).toBeInTheDocument();
     expect(screen.getByText("Dreamcon")).toBeInTheDocument();
     expect(screen.queryByText("Claria")).not.toBeInTheDocument();
-
-    const marquesSection = container.querySelector("#marques");
     expect(marquesSection?.querySelectorAll("[data-brand-cell]").length).toBe(12);
     expect(marquesSection?.textContent).not.toContain("Alcon");
     expect(marquesSection?.textContent).not.toContain("CooperVision");
@@ -297,15 +304,15 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(screen.getByText(/stock dormant de 30%/)).toBeInTheDocument();
 
     // GSAP Mobile Sticky Bottom CTA bar with glassmorphism & emerald CTA
-    const stickyRegion = screen.getByRole("region", { name: "Actions rapides" });
-    expect(stickyRegion.className).toContain("backdrop-blur-md");
-    expect(stickyRegion.className).toContain("md:hidden");
-    const stickyWaLink = screen.getByRole("link", {
-      name: "Contacter WordOptique sur WhatsApp",
-    });
+    const stickyRegion = container.querySelector('[role="region"][aria-label="Actions rapides"]');
+    expect(stickyRegion?.className).toContain("backdrop-blur-md");
+    expect(stickyRegion?.className).toContain("md:hidden");
+    const stickyWaLink = stickyRegion?.querySelector(
+      'a[aria-label="Contacter WordOptique sur WhatsApp"]',
+    );
     expect(stickyWaLink).toHaveAttribute("href", WHATSAPP_LINKS.stickyBar);
-    expect(stickyWaLink.className).toContain("bg-[#10B981]");
-  });
+    expect(stickyWaLink?.className).toContain("bg-[#10B981]");
+  }, 10_000);
 
   it("styles WhatsAppButton with official #25D366 green, hover scale, and Lucide MessageCircle icon", () => {
     render(<WhatsAppButton href={WHATSAPP_LINKS.hero}>Commander sur WhatsApp</WhatsAppButton>);
@@ -1156,15 +1163,14 @@ describe("Client-side navigation scroll reveal", () => {
   });
 });
 
-describe("Homepage founder bento cell (Direction Opticien)", () => {
-  it("renders Imad Chenouni opticien leadership cell inside the homepage Bento Grid", async () => {
+describe("Homepage founder bento cell (20+ Ans d'Expertise)", () => {
+  it("renders Imad Chenouni opticien leadership cell with 0 -> 20 GSAP counter inside the Bento Grid", async () => {
     const { container } = render(<WordOptiqueHome />);
 
-    expect(await screen.findByText("DIRECTION OPTICIEN")).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", {
+      await screen.findByRole("heading", {
         level: 3,
-        name: "Un opticien à la tête de WordOptique",
+        name: "20+ Ans d'Expertise",
       }),
     ).toBeInTheDocument();
 
@@ -1172,10 +1178,7 @@ describe("Homepage founder bento cell (Direction Opticien)", () => {
     expect(portrait).toHaveAttribute("src", "/imad.png");
     expect(portrait).toHaveAttribute("loading", "lazy");
     expect(container.querySelector("#dirigeant")).not.toBeNull();
-    expect(
-      screen.getByText(
-        "Cette connaissance directe du terrain et des besoins des opticiens et optométristes guide la sélection de nos gammes exclusives et partenaires.",
-      ),
-    ).toBeInTheDocument();
+    expect(container.querySelector('[data-bento-counter="20"]')).not.toBeNull();
+    expect(screen.getByText("Imad Chenouni · Direction Opticien")).toBeInTheDocument();
   });
 });

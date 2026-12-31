@@ -33,6 +33,8 @@ import { EXCLUSIVE_BRANDS, PARTNER_BRANDS } from "@/lib/wordoptique-content";
 const HERO_MEDICAL_SUPPLIES_IMAGE = "/hero-distribution.png";
 const QUALITY_TRACEABILITY_IMAGE = "/produit.png";
 const FOUNDER_PORTRAIT_IMAGE = "/imad.png";
+const HERO_WHATSAPP_URL =
+  "https://wa.me/212679613653?text=Bonjour,%20je%20suis%20professionnel%20de%20l'optique.%20Je%20souhaite%20recevoir%20le%20catalogue%20et%20les%20tarifs.";
 
 const ORDER_STEPS = [
   {
@@ -154,15 +156,15 @@ export function HomeLandingClient() {
         return;
       }
 
-      // 1. Hero masked line-by-line heading reveal + staggered supporting items
+      // 1. Hero masked line-by-line heading reveal (translateY 100% -> 0%)
       const heroLines = gsap.utils.toArray<HTMLElement>("[data-hero-line]");
       if (heroLines.length > 0) {
         gsap.from(heroLines, {
-          yPercent: 108,
+          yPercent: 100,
           opacity: 0,
-          duration: 1.1,
+          duration: 1.05,
           stagger: 0.12,
-          ease: "power4.out",
+          ease: "expo.out",
           clearProps: "transform",
         });
       }
@@ -174,7 +176,7 @@ export function HomeLandingClient() {
           opacity: 0,
           duration: 0.95,
           stagger: 0.1,
-          delay: 0.25,
+          delay: 0.22,
           ease: "power3.out",
           clearProps: "transform",
         });
@@ -237,21 +239,48 @@ export function HomeLandingClient() {
         });
       }
 
-      // 4. Bento Grid asymmetrical reveal
+      // 4. Bento Grid asymmetrical reveal + Box 3 animated 0 -> 20 counter
       if (bentoRef.current) {
-        gsap.from(bentoRef.current.querySelectorAll("[data-bento-item]"), {
-          y: 60,
-          opacity: 0,
-          duration: 1.15,
-          stagger: 0.15,
-          ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: bentoRef.current,
-            start: "top 85%",
-            once: true,
-          },
+        const bentoItems = bentoRef.current.querySelectorAll<HTMLElement>("[data-bento-item]");
+        bentoItems.forEach((element, idx) => {
+          gsap.from(element, {
+            y: 40,
+            opacity: 0,
+            duration: 1,
+            delay: idx * 0.08,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: element,
+              start: "top 85%",
+              once: true,
+            },
+          });
         });
+
+        const bentoCounter = bentoRef.current.querySelector<HTMLElement>("[data-bento-counter]");
+        if (bentoCounter) {
+          const target = Number(bentoCounter.dataset["bentoCounter"] ?? "20");
+          const state = { value: 0 };
+          gsap.fromTo(
+            state,
+            { value: 0 },
+            {
+              value: target,
+              duration: 1.8,
+              ease: "expo.out",
+              snap: { value: 1 },
+              scrollTrigger: {
+                trigger: bentoCounter,
+                start: "top 85%",
+                once: true,
+              },
+              onUpdate: () => {
+                bentoCounter.textContent = String(Math.round(state.value));
+              },
+            },
+          );
+        }
       }
 
       // 5. Brand Showcase staggered reveal
@@ -379,33 +408,31 @@ export function HomeLandingClient() {
                   <span data-hero-line className="block will-change-transform">
                     Distributeur B2B
                   </span>
-                </span>
+                </span>{" "}
                 <span className="block overflow-hidden pb-1">
                   <span data-hero-line className="block will-change-transform">
                     de lentilles de contact
                   </span>
-                </span>
+                </span>{" "}
                 <span className="block overflow-hidden pb-1">
                   <span data-hero-line className="block text-[#64748B] will-change-transform">
-                    au Maroc.
+                    au Maroc
                   </span>
                 </span>
               </h1>
 
               <p
                 data-hero-fade
-                className="mt-7 max-w-[34rem] text-[17px] leading-[1.7] text-[#64748B]"
+                className="mt-7 max-w-[34rem] text-[18px] leading-[1.7] text-[#64748B]"
               >
-                Marques exclusives et partenaires officiels, stock réel à Fès et traçabilité
-                réglementaire complète. WordOptique approvisionne exclusivement les opticiens et les
-                optométristes au Maroc et en Afrique.
+                Marques officielles, stock réel à Fès, traçabilité réglementaire.
               </p>
 
               {/* Primary Emerald CTA + Secondary Call Action */}
               <div data-hero-fade className="mt-10 flex flex-wrap items-start gap-3.5">
                 <div className="flex flex-col items-start">
                   <a
-                    href={WHATSAPP_LINKS.hero}
+                    href={HERO_WHATSAPP_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-lg bg-[#10B981] px-7 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#059669]"
@@ -415,7 +442,7 @@ export function HomeLandingClient() {
                       strokeWidth={1.75}
                       aria-hidden="true"
                     />
-                    <span>Recevoir le catalogue pro sur WhatsApp</span>
+                    <span>Recevoir le catalogue et les tarifs</span>
                   </a>
                   <p className="mt-2.5 max-w-[24rem] text-xs leading-5 text-[#64748B]">
                     {WHATSAPP_MICRO_COPY}
@@ -566,11 +593,11 @@ export function HomeLandingClient() {
             </p>
           </div>
 
-          <div className="mt-14 grid grid-cols-1 gap-4 lg:grid-cols-3">
-            {/* BENTO CELL 1 (col-span-2): Stock réel à Fès */}
+          <div className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-3 md:grid-rows-2">
+            {/* BENTO BOX 1 (col-span-2): Stock Réel à Fès */}
             <article
               data-bento-item
-              className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-8 lg:col-span-2 lg:p-10"
+              className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-8 transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-2 lg:p-10"
             >
               <div
                 aria-hidden="true"
@@ -581,19 +608,27 @@ export function HomeLandingClient() {
                   <div className="inline-flex size-11 items-center justify-center rounded-xl border border-slate-200 bg-[#FAFAFA] text-[#0F172A]">
                     <Warehouse className="size-5" strokeWidth={1.5} aria-hidden="true" />
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/70 px-3 py-1 font-mono text-[11px] font-medium text-[#059669]">
-                    <MapPin className="size-3" strokeWidth={1.75} aria-hidden="true" />
-                    FÈS · DISPONIBILITÉ IMMÉDIATE
+                  <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#FAFAFA] px-3.5 py-1.5 font-mono text-[11px] font-medium text-[#0F172A]">
+                    <span className="relative flex size-2" aria-hidden="true">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-70" />
+                      <span className="relative inline-flex size-2 rounded-full bg-[#10B981]" />
+                    </span>
+                    <MapPin
+                      className="size-3 text-[#64748B]"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    <span>LIVRAISON 24–48H</span>
                   </span>
                 </div>
 
                 <h3 className="font-display mt-7 text-[24px] leading-tight font-bold tracking-[-0.02em] text-[#0F172A] lg:text-[28px]">
-                  Stock réel à Fès
+                  Stock Réel à Fès
                 </h3>
                 <p className="mt-3 max-w-[36rem] text-[15px] leading-[1.7] text-[#64748B]">
                   Notre dépôt central à Fès est approvisionné en continu par circuit officiel. Ce
-                  que vous commandez est réellement disponible sur étagère et expédié avec un délai
-                  annoncé à l&apos;avance, sans immobiliser votre trésorerie.
+                  que vous commandez est disponible immédiatement sur étagère et livré en 24–48h
+                  partout au Maroc.
                 </p>
               </div>
 
@@ -611,15 +646,15 @@ export function HomeLandingClient() {
               </div>
             </article>
 
-            {/* BENTO CELL 2 (col-span-1): Traçabilité réglementaire — High-contrast Deep Navy */}
+            {/* BENTO BOX 2 (col-span-1): Traçabilité 100% — High-contrast Deep Navy */}
             <article
               id="qualite"
               data-bento-item
-              className="scroll-mt-24 flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-800 bg-[#0F172A] p-8 text-white lg:col-span-1 lg:p-9"
+              className="scroll-mt-24 flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-800 bg-[#0F172A] p-8 text-white transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-1 lg:p-9"
             >
               <div>
                 <div className="flex items-center justify-between gap-3">
-                  <div className="inline-flex size-11 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-[#10B981]">
+                  <div className="inline-flex size-11 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white">
                     <ShieldCheck className="size-5" strokeWidth={1.5} aria-hidden="true" />
                   </div>
                   <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-slate-400">
@@ -628,11 +663,11 @@ export function HomeLandingClient() {
                 </div>
 
                 <h3 className="font-display mt-7 text-[22px] leading-tight font-bold tracking-[-0.02em] text-white lg:text-[24px]">
-                  Traçabilité réglementaire
+                  Traçabilité 100%
                 </h3>
                 <p className="mt-3 text-[14px] leading-[1.7] text-slate-300">
-                  Chaque boîte est un dispositif médical enregistré. Numéro de lot, date de
-                  péremption et circuit d&apos;importation agréé sont contrôlés à chaque réception.
+                  Dispositifs médicaux enregistrés et importés par circuit agréé. Chaque boîte est
+                  vérifiée à réception : numéro de lot, date de péremption et marquage CE.
                 </p>
               </div>
 
@@ -648,7 +683,7 @@ export function HomeLandingClient() {
                 </div>
                 <Link
                   href="/contact"
-                  className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#10B981] transition-colors hover:text-emerald-300"
+                  className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-[#10B981]"
                 >
                   <span>Notre démarche qualité</span>
                   <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
@@ -656,57 +691,53 @@ export function HomeLandingClient() {
               </div>
             </article>
 
-            {/* BENTO CELL 3 (col-span-1): Le Dirigeant / Expertise Opticien */}
+            {/* BENTO BOX 3 (col-span-1): 20+ Ans d'Expertise (GSAP 0 -> 20 Counter) */}
             <article
               id="dirigeant"
               data-bento-item
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-[#F1F5F9]/70 p-8 lg:col-span-1 lg:p-9"
+              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-[#F1F5F9]/70 p-8 transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-1 lg:p-9"
             >
               <div>
-                <div className="flex items-center gap-4">
+                <div className="flex items-center justify-between gap-4">
+                  <p className="font-display text-[48px] leading-none font-bold tracking-[-0.04em] text-[#0F172A]">
+                    <span data-bento-counter="20">20</span>+
+                  </p>
                   <img
                     src={FOUNDER_PORTRAIT_IMAGE}
                     alt="Imad Chenouni, Gérant de WordOptique"
                     loading="lazy"
                     decoding="async"
-                    className="size-16 shrink-0 rounded-full border border-slate-200 object-cover object-top"
+                    className="size-14 shrink-0 rounded-full border border-slate-200 object-cover object-top"
                   />
-                  <div>
-                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#10B981]">
-                      DIRECTION OPTICIEN
-                    </p>
-                    <p className="mt-0.5 text-base font-bold text-[#0F172A]">Imad Chenouni</p>
-                    <p className="text-xs text-[#64748B]">Opticien-optométriste · 20+ ans</p>
-                  </div>
                 </div>
 
-                <h3 className="font-display mt-6 text-[21px] leading-snug font-bold tracking-[-0.02em] text-[#0F172A]">
-                  Un opticien à la tête de WordOptique
+                <h3 className="font-display mt-5 text-[22px] leading-snug font-bold tracking-[-0.02em] text-[#0F172A]">
+                  20+ Ans d&apos;Expertise
                 </h3>
                 <p className="mt-3 text-[14px] leading-[1.7] text-[#64748B]">
-                  Cette connaissance directe du terrain et des besoins des opticiens et
-                  optométristes guide la sélection de nos gammes exclusives et partenaires.
+                  Dirigé par Imad Chenouni, opticien-optométriste : une connaissance directe du
+                  terrain dédiée exclusivement aux opticiens et optométristes.
                 </p>
               </div>
 
               <p className="mt-6 border-t border-slate-200 pt-4 text-[13px] font-semibold text-[#0F172A]">
-                « Être votre partenaire de confiance, pas seulement un fournisseur. »
+                Imad Chenouni · Direction Opticien
               </p>
             </article>
 
-            {/* BENTO CELL 4 (col-span-2): Prix dégressifs transparents */}
+            {/* BENTO BOX 4 (col-span-2): Prix Dégressifs Transparents */}
             <article
               data-bento-item
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-[#ECFDF5]/40 p-8 lg:col-span-2 lg:p-10"
+              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-8 transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-2 lg:p-10"
             >
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="inline-flex size-11 items-center justify-center rounded-xl border border-emerald-200/80 bg-white text-[#10B981]">
+                  <div className="inline-flex size-11 items-center justify-center rounded-xl border border-slate-200 bg-[#FAFAFA] text-[#0F172A]">
                     <TrendingDown className="size-5" strokeWidth={1.5} aria-hidden="true" />
                   </div>
                   <Link
                     href="/catalogue-pro"
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#0F172A]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-200 bg-[#FAFAFA] px-4 text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#0F172A]"
                   >
                     <span>Explorer les 32 références</span>
                     <ArrowUpRight className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -714,12 +745,11 @@ export function HomeLandingClient() {
                 </div>
 
                 <h3 className="font-display mt-7 text-[24px] leading-tight font-bold tracking-[-0.02em] text-[#0F172A] lg:text-[28px]">
-                  Prix dégressifs transparents
+                  Prix Dégressifs Transparents
                 </h3>
                 <p className="mt-3 max-w-[38rem] text-[15px] leading-[1.7] text-[#64748B]">
-                  Nos tarifs ne sont jamais affichés au grand public afin de préserver vos marges en
-                  magasin. Demandez votre grille professionnelle sur WhatsApp et bénéficiez de
-                  remises par palier dès 10 boîtes.
+                  Grille tarifaire B2B confidentielle pour préserver vos marges en magasin, avec
+                  remises par palier dès 10 boîtes et conditions dédiées aux volumes récurrents.
                 </p>
               </div>
 

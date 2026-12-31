@@ -13,7 +13,7 @@ export const EXCLUSIVE_BRANDS: BrandItem[] = [
   {
     name: "Energy Lens Color",
     slug: "energy-lens-color",
-    detail: "Collection de 26 couleurs pour les patients.",
+    detail: "Collection de 24 teintes (Color Blends, Dimensions, Colors).",
   },
   {
     name: "Aqua Light HM & GP",

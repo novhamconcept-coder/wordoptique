@@ -23,12 +23,14 @@ import {
   RABAT_WHATSAPP_HREF,
 } from "@/lib/city-pages";
 import { CATALOG_PRODUCTS } from "@/lib/catalog-data";
+import { ENERGY_COLOR_SHADES } from "@/lib/energy-color-data";
 import { buildSanityImageUrl, fetchCatalogProducts, mapSanityProduct } from "@/lib/sanity";
 import { BRANDS, EXCLUSIVE_BRANDS, FAQ_ITEMS, PARTNER_BRANDS } from "@/lib/wordoptique-content";
 import { callbackRequestSchema } from "@/lib/callback-schema";
 import { CatalogueProPage } from "@/components/catalogue-pro-client";
 import { CityLandingPage } from "@/components/city-landing-page";
 import { ContactPage } from "@/components/contact-page-client";
+import { EnergyColorClient } from "@/components/energy-color-client";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { ScrollRevealObserver } from "@/components/scroll-reveal-observer";
 import {
@@ -97,11 +99,13 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(headerLinks.map((link) => link.textContent)).toEqual([
       "Nos marques",
       "Catalogue",
+      "Energy Color",
       "Qualité & Réglementation",
       "Contact",
     ]);
     expect(headerLinks[1]).toHaveAttribute("href", "/catalogue-pro");
-    expect(headerLinks[3]).toHaveAttribute("href", "/contact");
+    expect(headerLinks[2]).toHaveAttribute("href", "/energy-color");
+    expect(headerLinks[4]).toHaveAttribute("href", "/contact");
     expect(screen.queryByText("Le Dirigeant")).not.toBeInTheDocument();
 
     const villesButton = screen.getByRole("button", { name: "Villes" });
@@ -133,11 +137,13 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(footerLinks.map((link) => link.textContent)).toEqual([
       "Nos marques",
       "Catalogue",
+      "Energy Color",
       "Qualité & Réglementation",
       "Contact",
     ]);
     expect(footerLinks[1]).toHaveAttribute("href", "/catalogue-pro");
-    expect(footerLinks[3]).toHaveAttribute("href", "/contact");
+    expect(footerLinks[2]).toHaveAttribute("href", "/energy-color");
+    expect(footerLinks[4]).toHaveAttribute("href", "/contact");
 
     const footerVillesHeading = screen.getByRole("heading", { name: "Villes" });
     const footerVillesList = footerVillesHeading.parentElement?.querySelector("ul");
@@ -1185,5 +1191,52 @@ describe("Homepage founder bento cell (20+ Ans d'Expertise)", () => {
     expect(portrait.className).toContain("h-[215px]");
     expect(founderCard?.querySelector('[data-bento-counter="20"]')).not.toBeNull();
     expect(screen.getByText("Imad Chenouni · Opticien-Optométriste")).toBeInTheDocument();
+  });
+});
+
+describe("Energy Lens Color dedicated page (/energy-color)", () => {
+  it("renders all 24 official brochure shades (11 avec correction, 13 sans correction), filters cleanly, and builds a multi-shade WhatsApp B2B order", () => {
+    expect(ENERGY_COLOR_SHADES).toHaveLength(24);
+    expect(ENERGY_COLOR_SHADES.filter((s) => s.correction === "avec")).toHaveLength(11);
+    expect(ENERGY_COLOR_SHADES.filter((s) => s.correction === "sans")).toHaveLength(13);
+
+    const { container } = render(<EnergyColorClient />);
+
+    expect(container.querySelector("h1")?.textContent?.replace(/\s+/g, " ").trim()).toContain(
+      "Energy Lens Color",
+    );
+    expect(screen.getByText("24 teintes affichées")).toBeInTheDocument();
+    expect(container.querySelectorAll("[data-shade-card]").length).toBe(24);
+
+    // Filter by collection: Dimensions (7 shades)
+    fireEvent.click(screen.getByRole("tab", { name: "Dimensions (7)" }));
+    expect(screen.getByText("7 teintes affichées")).toBeInTheDocument();
+    expect(screen.getByText("Emerald")).toBeInTheDocument();
+    expect(screen.getByText("Dark Cappuccino")).toBeInTheDocument();
+
+    // Filter by correction: Avec correction inside Dimensions (Emerald + Dark Cappuccino = 2)
+    fireEvent.click(screen.getByRole("button", { name: /Avec correction \(11\)/ }));
+    expect(screen.getByText("2 teintes affichées")).toBeInTheDocument();
+
+    // Reset to all shades and build a multi-shade B2B quick-order
+    fireEvent.click(screen.getByRole("tab", { name: "Toutes les teintes (24)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Toutes" }));
+    expect(screen.getByText("24 teintes affichées")).toBeInTheDocument();
+
+    const addButtons = screen.getAllByRole("button", { name: "Ajouter" });
+    expect(addButtons.length).toBe(24);
+    fireEvent.click(addButtons[0]!); // Grey (Color Blends · Avec correction)
+    fireEvent.click(addButtons[6]!); // Romance Blue (Color Blends · Sans correction)
+
+    // Floating Quick-Order bar appears with exact pre-filled WhatsApp message
+    const orderLink = screen.getByRole("link", {
+      name: "Commander cette sélection sur WhatsApp",
+    });
+    const href = orderLink.getAttribute("href") ?? "";
+    expect(href).toContain("https://wa.me/212679613653?text=");
+    expect(decodeURIComponent(href)).toContain("Grey (Color Blends · Avec correction) x1");
+    expect(decodeURIComponent(href)).toContain(
+      "Romance Blue (Color Blends · Sans correction (Plan)) x1",
+    );
   });
 });

@@ -20,13 +20,14 @@ import type { BrandItem } from "@/lib/wordoptique-content";
 
 type SiteLink = {
   label: string;
-  to: "/" | "/catalogue-pro" | "/contact";
+  to: "/" | "/catalogue-pro" | "/energy-color" | "/contact";
   hash?: string;
 };
 
 const siteLinks: SiteLink[] = [
   { label: "Nos marques", to: "/", hash: "marques" },
   { label: "Catalogue", to: "/catalogue-pro" },
+  { label: "Energy Color", to: "/energy-color" },
   { label: "Qualité & Réglementation", to: "/", hash: "qualite" },
   { label: "Contact", to: "/contact" },
 ];
@@ -181,8 +182,8 @@ export function BrandCard({
 export function StickyMobileActionBar() {
   const pathname = usePathname();
 
-  // Homepage renders its own GSAP ScrollTrigger sticky bar after scrolling past the hero
-  if (pathname === "/") {
+  // Homepage and Energy Color page render their own GSAP sticky / quick-order bars
+  if (pathname === "/" || pathname === "/energy-color") {
     return null;
   }
 
@@ -282,10 +283,10 @@ export function SiteHeader() {
           </Link>
 
           <nav
-            className="hidden items-center justify-center gap-7 lg:flex xl:gap-9"
+            className="hidden items-center justify-center gap-6 lg:flex xl:gap-8"
             aria-label="Navigation principale"
           >
-            {siteLinks.slice(0, 3).map((item) => (
+            {siteLinks.slice(0, 4).map((item) => (
               <SiteNavigationLink
                 key={`${item.to}${item.hash ?? ""}`}
                 item={item}
@@ -330,7 +331,7 @@ export function SiteHeader() {
               )}
             </div>
 
-            {siteLinks.slice(3).map((item) => (
+            {siteLinks.slice(4).map((item) => (
               <SiteNavigationLink
                 key={`${item.to}${item.hash ?? ""}`}
                 item={item}
@@ -403,7 +404,7 @@ export function SiteHeader() {
                 ))}
               </div>
 
-              {siteLinks.slice(3).map((item) => (
+              {siteLinks.slice(4).map((item) => (
                 <SiteNavigationLink
                   key={`${item.to}${item.hash ?? ""}`}
                   item={item}

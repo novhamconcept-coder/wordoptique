@@ -8,6 +8,7 @@ import sitemap from "@/app/sitemap";
 const EXPECTED_ROUTES = [
   "/",
   "/catalogue-pro",
+  "/energy-color",
   "/contact",
   "/fournisseur-lentilles-casablanca",
   "/fournisseur-lentilles-rabat",
@@ -36,7 +37,7 @@ describe("Next.js App Router routes & SEO metadata", () => {
     expect(existsSync(path.join(appDir, "api", "revalidate", "route.ts"))).toBe(true);
   });
 
-  it("publishes all 10 routes in sitemap.ts and exposes robots.ts pointing to sitemap.xml", () => {
+  it("publishes all 11 routes in sitemap.ts and exposes robots.ts pointing to sitemap.xml", () => {
     const entries = sitemap();
     const paths = entries.map((entry) => new URL(entry.url).pathname);
 

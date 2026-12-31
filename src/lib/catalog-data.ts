@@ -111,12 +111,15 @@ export const CATALOG_PRODUCTS: readonly CatalogProduct[] = [
     brandSlug: "energy-lens-color",
     category: "toriques-colorees",
     isExclusive: true,
-    type: "Collection de 26 couleurs (Plan & Sphérique)",
+    type: "Collection de 24 teintes (Color Blends, Dimensions, Colors)",
     availability: "stock",
     specs: [
       { label: "Matériau / H₂O", value: "H₂O : 43%, 57% POLYHEMA" },
-      { label: "Puissances", value: "Plan & -0,50 à -10,00 D (pas 0,25 D ; -6,00 par 0,50 D)" },
-      { label: "Palette", value: "26 teintes disponibles" },
+      {
+        label: "Puissances",
+        value: "11 teintes avec correction (-0,50 à -10,00 D) · 13 teintes sans correction (Plan)",
+      },
+      { label: "Palette", value: "24 teintes disponibles" },
     ],
   }),
   createProduct({

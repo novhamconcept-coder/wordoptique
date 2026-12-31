@@ -153,7 +153,7 @@ const BRAND_WORDMARK_STYLES: Record<string, string> = {
 
 const BRAND_CATEGORY_TAGS: Record<string, string> = {
   "energy-lens": "Souples",
-  "energy-lens-color": "26 Couleurs",
+  "energy-lens-color": "24 Teintes",
   "aqua-light": "Entretien",
   celestine: "Lunetterie",
   ote: "Solutions",
@@ -1097,7 +1097,11 @@ export function HomeLandingClient() {
                 {EXCLUSIVE_BRANDS.map((brand) => (
                   <Link
                     key={brand.slug}
-                    href={`/catalogue-pro?marque=${encodeURIComponent(brand.slug)}`}
+                    href={
+                      brand.slug === "energy-lens-color"
+                        ? "/energy-color"
+                        : `/catalogue-pro?marque=${encodeURIComponent(brand.slug)}`
+                    }
                     data-brand-cell
                     className="group relative flex min-h-[148px] flex-col justify-between bg-[#FAF9F6] p-6 transition-colors duration-300 hover:bg-white"
                   >

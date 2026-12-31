@@ -357,7 +357,16 @@ function CatalogProductCard({ product }: { product: CatalogProduct }) {
       </div>
 
       <div className="p-6 pt-5">
-        <div className="border-t border-[#E4E7EC] pt-4">
+        <div className="space-y-2 border-t border-[#E4E7EC] pt-4">
+          {product.brandSlug === "energy-lens-color" && (
+            <Link
+              href="/energy-color"
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#0B3B6F]/25 bg-[#F4F8FB] px-4 text-sm font-semibold text-[#0B3B6F] transition-colors hover:border-[#0B3B6F] hover:bg-[#0B3B6F] hover:text-white"
+            >
+              <span>Voir les 24 teintes</span>
+              <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+            </Link>
+          )}
           <a
             href={product.whatsappHref}
             target="_blank"

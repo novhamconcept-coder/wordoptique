@@ -210,13 +210,13 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(screen.queryByText("Catalogue pro")).not.toBeInTheDocument();
   });
 
-  it("renders split-tone editorial Hero with optical portrait, floating glass quotes, 3-stat card, Bento Grid, grayscale brand showcase, and mobile sticky CTA", async () => {
+  it("renders split-tone editorial Hero with optical packshot, floating glass quotes, 3-stat card, balanced Bento Grid, grayscale brand showcase, and mobile sticky CTA", async () => {
     const { container } = render(<WordOptiqueHome />);
 
     const heroImg = await screen.findByAltText(
-      "Portrait éditorial optique WordOptique — confort visuel et lentilles de contact",
+      "Boîtes de lentilles de contact, blisters stériles et solution d'entretien WordOptique",
     );
-    expect(heroImg).toHaveAttribute("src", "/hero-optical-portrait.png");
+    expect(heroImg).toHaveAttribute("src", "/hero-optical-packshot.png");
     expect(container.querySelector("#hero-section")).not.toBeNull();
     expect(container.querySelectorAll("[data-hero-line]").length).toBe(3);
 
@@ -263,12 +263,10 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
       expect(el.className).toContain("duration-300");
     });
     const bentoHeadings = bentoItems.map((el) => el.querySelector("h3")?.textContent?.trim());
-    expect(bentoHeadings).toEqual([
-      "Stock Réel à Fès",
-      "Traçabilité 100%",
-      "20+ Ans d'Expertise",
-      "Prix Dégressifs Transparents",
-    ]);
+    expect(bentoHeadings[0]).toBe("Stock Réel à Fès");
+    expect(bentoHeadings[1]).toBe("Traçabilité 100%");
+    expect(bentoHeadings[2]).toMatch(/^\d+\+ Ans d'Expertise$/);
+    expect(bentoHeadings[3]).toBe("Prix Dégressifs Transparents");
 
     // Brand showcase (grayscale -> color hover links)
     const marquesSection = container.querySelector("#marques");
@@ -292,11 +290,17 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(marquesSection?.textContent).not.toContain("CooperVision");
     expect(marquesSection?.textContent).not.toContain("Bausch + Lomb");
 
+    const stockImg = screen.getByAltText(
+      "Stock réel de boîtes de lentilles et blisters WordOptique au dépôt de Fès",
+    );
+    expect(stockImg).toHaveAttribute("src", "/hero-distribution.png");
+
     const qualityImg = screen.getByAltText(
       "Boîte Aqua Light HM avec numéro de lot, date de péremption et marquage CE vérifiés",
     );
     expect(qualityImg).toHaveAttribute("src", "/produit.png");
     expect(qualityImg).toHaveAttribute("loading", "lazy");
+    expect(qualityImg.className).toContain("object-contain");
 
     // Staggered How to Order steps
     expect(container.querySelectorAll("[data-step-item]").length).toBe(3);
@@ -1162,21 +1166,20 @@ describe("Client-side navigation scroll reveal", () => {
 });
 
 describe("Homepage founder bento cell (20+ Ans d'Expertise)", () => {
-  it("renders Imad Chenouni opticien leadership cell with 0 -> 20 GSAP counter inside the Bento Grid", async () => {
+  it("renders Imad Chenouni opticien leadership cell with 0 -> 20 GSAP counter inside the Bento Grid", () => {
     const { container } = render(<WordOptiqueHome />);
 
-    expect(
-      await screen.findByRole("heading", {
-        level: 3,
-        name: "20+ Ans d'Expertise",
-      }),
-    ).toBeInTheDocument();
+    const founderCard = container.querySelector("#dirigeant");
+    expect(founderCard).not.toBeNull();
+    expect(founderCard?.querySelector("h3")?.textContent?.trim()).toMatch(
+      /^\d+\+ Ans d'Expertise$/,
+    );
 
     const portrait = screen.getByAltText("Imad Chenouni, Gérant de WordOptique");
     expect(portrait).toHaveAttribute("src", "/imad.png");
     expect(portrait).toHaveAttribute("loading", "lazy");
-    expect(container.querySelector("#dirigeant")).not.toBeNull();
-    expect(container.querySelector('[data-bento-counter="20"]')).not.toBeNull();
-    expect(screen.getByText("Imad Chenouni · Direction Opticien")).toBeInTheDocument();
+    expect(portrait.className).toContain("h-[215px]");
+    expect(founderCard?.querySelector('[data-bento-counter="20"]')).not.toBeNull();
+    expect(screen.getByText("Imad Chenouni · Opticien-Optométriste")).toBeInTheDocument();
   });
 });

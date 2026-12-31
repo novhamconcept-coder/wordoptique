@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ArrowRight,
   ArrowUpRight,
+  Check,
   Clock,
   Eye,
   Layers,
@@ -30,7 +31,8 @@ import {
 } from "@/lib/contact-links";
 import { EXCLUSIVE_BRANDS, PARTNER_BRANDS } from "@/lib/wordoptique-content";
 
-const HERO_OPTICAL_PORTRAIT = "/hero-optical-portrait.png";
+const HERO_OPTICAL_PACKSHOT = "/hero-optical-packshot.png";
+const STOCK_DISTRIBUTION_IMAGE = "/hero-distribution.png";
 const QUALITY_TRACEABILITY_IMAGE = "/produit.png";
 const FOUNDER_PORTRAIT_IMAGE = "/imad.png";
 const HERO_WHATSAPP_URL =
@@ -98,9 +100,11 @@ const ORDER_STEPS = [
 
 const DISPATCH_CORRIDORS = [
   { city: "Fès", role: "Dépôt central", delay: "Stock réel" },
-  { city: "Casablanca & Rabat", role: "Axe prioritaire", delay: "24–48h" },
-  { city: "Marrakech, Agadir & Nord", role: "Réseau national", delay: "48–72h" },
+  { city: "Casa & Rabat", role: "Axe prioritaire", delay: "24–48h" },
+  { city: "National", role: "Tout le Maroc", delay: "48–72h" },
 ] as const;
+
+const TRACEABILITY_CHECKS = ["N° de lot vérifié", "Péremption contrôlée", "Marquage CE"] as const;
 
 const PRICING_TIERS = [
   {
@@ -134,10 +138,25 @@ const BRAND_WORDMARK_STYLES: Record<string, string> = {
   dreamcon: "tracking-[0.06em] font-semibold uppercase",
 };
 
+const BRAND_CATEGORY_TAGS: Record<string, string> = {
+  "energy-lens": "Souples",
+  "energy-lens-color": "26 Couleurs",
+  "aqua-light": "Entretien",
+  celestine: "Lunetterie",
+  ote: "Solutions",
+  aveo: "Journalières",
+  markennovy: "Myopie & Sur-mesure",
+  hera: "Spécialisées",
+  speciality: "Prothétiques",
+  lenticon: "Sclérales & RGP",
+  dreamcon: "Couleur",
+};
+
 export function HomeLandingClient() {
   const rootRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const heroWatermarkRef = useRef<SVGSVGElement>(null);
+  const heroPackshotRef = useRef<HTMLDivElement>(null);
   const bentoRef = useRef<HTMLElement>(null);
   const brandsRef = useRef<HTMLElement>(null);
   const stepsRef = useRef<HTMLElement>(null);
@@ -214,34 +233,47 @@ export function HomeLandingClient() {
         });
       }
 
-      // Portrait gentle rise
-      const portraitNode = rootRef.current?.querySelector<HTMLElement>("[data-hero-portrait]");
-      if (portraitNode) {
-        gsap.from(portraitNode, {
-          y: 34,
+      // Hero floating optical packshot entrance + gentle scrubbed parallax
+      if (heroPackshotRef.current) {
+        gsap.from(heroPackshotRef.current, {
+          y: 36,
+          scale: 0.96,
           opacity: 0,
-          duration: 1.2,
+          duration: 1.15,
           delay: 0.18,
           ease: "power3.out",
           clearProps: "transform",
         });
+
+        if (heroRef.current) {
+          gsap.to(heroPackshotRef.current, {
+            yPercent: -6,
+            ease: "none",
+            scrollTrigger: {
+              trigger: heroRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: true,
+            },
+          });
+        }
       }
 
       // Floating glass testimonial cards staggered reveal
       const quoteCards = gsap.utils.toArray<HTMLElement>("[data-hero-quote]");
       if (quoteCards.length > 0) {
         gsap.from(quoteCards, {
-          y: 32,
+          y: 30,
           opacity: 0,
           duration: 1,
           stagger: 0.18,
-          delay: 0.42,
+          delay: 0.4,
           ease: "power3.out",
           clearProps: "transform",
         });
       }
 
-      // Subtle parallax on right mint-teal watermark SVG
+      // Subtle parallax on right mint-teal optical watermark SVG
       if (heroWatermarkRef.current && heroRef.current) {
         gsap.to(heroWatermarkRef.current, {
           yPercent: -18,
@@ -324,10 +356,10 @@ export function HomeLandingClient() {
       // 3. Brand Showcase staggered reveal
       if (brandsRef.current) {
         gsap.from(brandsRef.current.querySelectorAll("[data-brand-cell]"), {
-          y: 32,
+          y: 30,
           opacity: 0,
           duration: 0.9,
-          stagger: 0.08,
+          stagger: 0.07,
           ease: "power3.out",
           clearProps: "transform",
           scrollTrigger: {
@@ -341,7 +373,7 @@ export function HomeLandingClient() {
       // 4. How to Order staggered cascade
       if (stepsRef.current) {
         gsap.from(stepsRef.current.querySelectorAll("[data-step-item]"), {
-          y: 50,
+          y: 48,
           opacity: 0,
           duration: 1.05,
           stagger: 0.15,
@@ -358,7 +390,7 @@ export function HomeLandingClient() {
       // 5. FAQ reveal
       if (faqRef.current) {
         gsap.from(faqRef.current.querySelectorAll("[data-section-reveal]"), {
-          y: 44,
+          y: 42,
           opacity: 0,
           duration: 1.05,
           stagger: 0.12,
@@ -379,7 +411,7 @@ export function HomeLandingClient() {
   return (
     <div ref={rootRef} className="bg-[#FAF9F6] text-[#0F172A]">
       <main id="top" className="relative overflow-x-clip">
-        {/* 1. SPLIT-TONE EDITORIAL HERO (GLOWQUEEN-INSPIRED OPTICAL AESTHETIC) */}
+        {/* 1. SPLIT-TONE EDITORIAL HERO WITH FLOATING OPTICAL PACKSHOT */}
         <section
           ref={heroRef}
           id="hero-section"
@@ -389,36 +421,33 @@ export function HomeLandingClient() {
           {/* Right-side full-bleed soft Mint-Teal panel extending behind header */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 right-0 hidden h-[82%] w-[34%] overflow-hidden bg-[#A9D6CD] lg:block xl:w-[35%]"
+            className="pointer-events-none absolute top-0 right-0 hidden h-[84%] w-[35%] overflow-hidden bg-[#A9D6CD] lg:block xl:w-[36%]"
           >
-            {/* Subtle giant optical iris / petal watermark with GSAP parallax */}
+            {/* Subtle concentric optical refraction rings watermark with GSAP parallax */}
             <svg
               ref={heroWatermarkRef}
-              viewBox="0 0 420 420"
+              viewBox="0 0 460 460"
               fill="none"
-              className="absolute top-12 -right-12 h-[380px] w-[380px] text-white/25 will-change-transform"
+              className="absolute top-6 -right-14 h-[420px] w-[420px] text-white/30 will-change-transform"
             >
-              <path
-                d="M210 38C252 104 282 164 282 224C282 284 250 326 210 356C170 326 138 284 138 224C138 164 168 104 210 38Z"
-                fill="currentColor"
+              <circle cx="230" cy="230" r="85" stroke="currentColor" strokeWidth="1.5" />
+              <circle
+                cx="230"
+                cy="230"
+                r="138"
+                stroke="currentColor"
+                strokeWidth="1.25"
+                strokeDasharray="6 8"
               />
-              <path
-                d="M90 120C148 144 192 186 210 248C152 254 102 226 76 174C66 154 72 134 90 120Z"
-                fill="currentColor"
-                fillOpacity="0.65"
-              />
-              <path
-                d="M330 120C272 144 228 186 210 248C268 254 318 226 344 174C354 154 348 134 330 120Z"
-                fill="currentColor"
-                fillOpacity="0.65"
-              />
-              <circle cx="210" cy="218" r="54" stroke="white" strokeOpacity="0.4" strokeWidth="2" />
+              <circle cx="230" cy="230" r="192" stroke="currentColor" strokeWidth="1.5" />
+              <line x1="230" y1="20" x2="230" y2="440" stroke="currentColor" strokeWidth="1" />
+              <line x1="20" y1="230" x2="440" y2="230" stroke="currentColor" strokeWidth="1" />
             </svg>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[1240px] px-6 pt-10 pb-14 lg:min-h-[700px] lg:pt-16 lg:pb-20 xl:min-h-[740px]">
+          <div className="relative mx-auto w-full max-w-[1240px] px-6 pt-10 pb-14 lg:min-h-[680px] lg:pt-16 lg:pb-20 xl:min-h-[710px]">
             {/* LEFT EDITORIAL COLUMN */}
-            <div className="relative z-20 max-w-[590px]">
+            <div className="relative z-20 max-w-[575px]">
               {/* Masked Line-by-Line GSAP Heading */}
               <h1
                 id="hero-title"
@@ -479,7 +508,7 @@ export function HomeLandingClient() {
                 {WHATSAPP_MICRO_COPY}
               </p>
 
-              {/* Floating White 3-Stat Card (Matching Reference Bottom-Left Card) */}
+              {/* Floating White 3-Stat Card */}
               <div
                 data-hero-fade
                 className="mt-11 grid max-w-[530px] grid-cols-3 gap-3 rounded-[22px] border border-slate-200/70 bg-white px-4 py-6 shadow-[0_20px_50px_rgba(38,64,101,0.06)] sm:gap-6 sm:px-8 sm:py-7"
@@ -506,22 +535,28 @@ export function HomeLandingClient() {
               </div>
             </div>
 
-            {/* CENTER-RIGHT STUDIO OPTICAL PORTRAIT (STRADDLING THE SEAM ON DESKTOP) */}
+            {/* CENTER-RIGHT STUDIO FLOATING OPTICAL PACKSHOT (STRADDLING THE SEAM) */}
             <div
-              data-hero-portrait
-              className="pointer-events-none relative mx-auto mt-10 flex max-w-[380px] justify-center select-none lg:absolute lg:right-[15%] lg:bottom-0 lg:z-10 lg:mt-0 lg:max-w-none xl:right-[17%]"
+              ref={heroPackshotRef}
+              data-hero-packshot
+              className="pointer-events-none relative mx-auto mt-10 flex max-w-[360px] items-center justify-center select-none will-change-transform lg:absolute lg:top-1/2 lg:right-[15%] lg:z-10 lg:mt-0 lg:max-w-none lg:-translate-y-1/2 xl:right-[17%]"
             >
-              {/* Mobile mint backdrop behind portrait */}
+              {/* Soft grounded studio halo */}
               <div
                 aria-hidden="true"
-                className="absolute inset-x-4 top-8 bottom-0 rounded-t-[28px] bg-[#A9D6CD]/80 lg:hidden"
+                className="absolute inset-x-8 bottom-4 h-16 rounded-full bg-[#264065]/12 blur-2xl"
+              />
+              {/* Mobile mint backdrop behind packshot */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-3 top-6 bottom-6 rounded-[28px] bg-[#A9D6CD]/65 lg:hidden"
               />
               <img
-                src={HERO_OPTICAL_PORTRAIT}
-                alt="Portrait éditorial optique WordOptique — confort visuel et lentilles de contact"
+                src={HERO_OPTICAL_PACKSHOT}
+                alt="Boîtes de lentilles de contact, blisters stériles et solution d'entretien WordOptique"
                 loading="eager"
                 decoding="async"
-                className="relative z-10 h-auto w-[320px] object-contain object-bottom sm:w-[370px] lg:w-[445px] xl:w-[495px]"
+                className="relative z-10 h-auto w-[300px] object-contain drop-shadow-[0_24px_38px_rgba(38,64,101,0.14)] sm:w-[340px] lg:w-[395px] xl:w-[445px]"
               />
             </div>
 
@@ -530,7 +565,7 @@ export function HomeLandingClient() {
               {/* Upper-right card over Mint-Teal */}
               <article
                 data-hero-quote
-                className="pointer-events-auto rounded-2xl border border-white/70 bg-white/75 p-5 shadow-[0_14px_34px_rgba(38,64,101,0.08)] backdrop-blur-md lg:absolute lg:top-[31%] lg:right-6 lg:w-[265px] xl:w-[285px]"
+                className="pointer-events-auto rounded-2xl border border-white/75 bg-white/78 p-5 shadow-[0_14px_34px_rgba(38,64,101,0.08)] backdrop-blur-md lg:absolute lg:top-[22%] lg:right-6 lg:w-[255px] xl:w-[275px]"
               >
                 <span
                   aria-hidden="true"
@@ -547,10 +582,10 @@ export function HomeLandingClient() {
                 </p>
               </article>
 
-              {/* Lower-right card overlapping portrait shoulder */}
+              {/* Lower-right card overlapping lower seam */}
               <article
                 data-hero-quote
-                className="pointer-events-auto rounded-2xl border border-white/75 bg-white/82 p-5 shadow-[0_14px_34px_rgba(38,64,101,0.08)] backdrop-blur-md lg:absolute lg:right-[11%] lg:bottom-8 lg:w-[270px] xl:right-[13%] xl:w-[295px]"
+                className="pointer-events-auto rounded-2xl border border-white/75 bg-white/85 p-5 shadow-[0_14px_34px_rgba(38,64,101,0.08)] backdrop-blur-md lg:absolute lg:right-[9%] lg:bottom-8 lg:w-[265px] xl:right-[11%] xl:w-[285px]"
               >
                 <span
                   aria-hidden="true"
@@ -570,13 +605,13 @@ export function HomeLandingClient() {
           </div>
         </section>
 
-        {/* 2. FEATURES SECTION — ASYMMETRICAL BENTO GRID */}
+        {/* 2. FEATURES SECTION — BALANCED ASYMMETRICAL BENTO GRID */}
         <section
           ref={bentoRef}
           aria-labelledby="bento-title"
           className="border-t border-slate-200/80 bg-[#FAFAFA]"
         >
-          <div className="mx-auto w-full max-w-[1200px] px-6 py-24 lg:py-32">
+          <div className="mx-auto w-full max-w-[1200px] px-6 py-20 lg:py-28">
             <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
               <div className="max-w-[38rem]">
                 <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#10B981]">
@@ -584,7 +619,7 @@ export function HomeLandingClient() {
                 </p>
                 <h2
                   id="bento-title"
-                  className="font-display mt-3 text-[30px] leading-[1.12] font-bold tracking-[-0.025em] text-[#0F172A] lg:text-[42px]"
+                  className="font-display mt-3 text-[30px] leading-[1.12] font-bold tracking-[-0.025em] text-[#264065] lg:text-[40px]"
                 >
                   Conçu pour la précision quotidienne de votre magasin d&apos;optique.
                 </h2>
@@ -595,70 +630,90 @@ export function HomeLandingClient() {
               </p>
             </div>
 
-            <div className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-3 md:grid-rows-2">
-              {/* BENTO BOX 1 (col-span-2): Stock Réel à Fès */}
+            {/* Natural auto-row Bento Grid — eliminates empty vertical voids */}
+            <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
+              {/* BENTO BOX 1 (col-span-2): Stock Réel à Fès — 2-col internal layout with real stock visual */}
               <article
                 data-bento-item
-                className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-8 transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-2 lg:p-10"
+                className="relative grid grid-cols-1 gap-6 overflow-hidden rounded-2xl border border-slate-200 bg-white p-7 transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-2 lg:grid-cols-[1.15fr_0.85fr] lg:p-8"
               >
-                <div
-                  aria-hidden="true"
-                  className="bg-optical-grid pointer-events-none absolute top-0 right-0 h-56 w-72 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_75%)]"
-                />
-                <div className="relative z-10">
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="inline-flex size-11 items-center justify-center rounded-xl bg-[#E6F4F1] text-[#264065]">
-                      <Warehouse className="size-5" strokeWidth={1.5} aria-hidden="true" />
-                    </div>
-                    <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#FAF9F6] px-3.5 py-1.5 font-mono text-[11px] font-medium text-[#0F172A]">
-                      <span className="relative flex size-2" aria-hidden="true">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-70" />
-                        <span className="relative inline-flex size-2 rounded-full bg-[#10B981]" />
+                <div className="flex flex-col justify-between gap-6">
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="inline-flex size-10 items-center justify-center rounded-xl bg-[#E6F4F1] text-[#264065]">
+                        <Warehouse className="size-5" strokeWidth={1.5} aria-hidden="true" />
+                      </div>
+                      <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#FAF9F6] px-3 py-1 font-mono text-[11px] font-medium text-[#264065]">
+                        <span className="relative flex size-2" aria-hidden="true">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-70" />
+                          <span className="relative inline-flex size-2 rounded-full bg-[#10B981]" />
+                        </span>
+                        <MapPin
+                          className="size-3 text-[#64748B]"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        <span>LIVRAISON 24–48H</span>
                       </span>
-                      <MapPin
-                        className="size-3 text-[#64748B]"
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                      />
-                      <span>LIVRAISON 24–48H</span>
-                    </span>
+                    </div>
+
+                    <h3 className="font-display mt-5 text-[24px] leading-tight font-bold tracking-[-0.02em] text-[#264065] lg:text-[26px]">
+                      Stock Réel à Fès
+                    </h3>
+                    <p className="mt-2.5 text-[14.5px] leading-[1.68] text-[#64748B]">
+                      Notre dépôt central à Fès est approvisionné en continu par circuit officiel.
+                      Ce que vous commandez est disponible immédiatement sur étagère et expédié en
+                      24–48h partout au Maroc.
+                    </p>
                   </div>
 
-                  <h3 className="font-display mt-7 text-[24px] leading-tight font-bold tracking-[-0.02em] text-[#0F172A] lg:text-[28px]">
-                    Stock Réel à Fès
-                  </h3>
-                  <p className="mt-3 max-w-[36rem] text-[15px] leading-[1.7] text-[#64748B]">
-                    Notre dépôt central à Fès est approvisionné en continu par circuit officiel. Ce
-                    que vous commandez est disponible immédiatement sur étagère et livré en 24–48h
-                    partout au Maroc.
-                  </p>
+                  {/* Dispatch Corridor Strip */}
+                  <div className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200">
+                    {DISPATCH_CORRIDORS.map((corridor) => (
+                      <div key={corridor.city} className="bg-[#FAF9F6] px-3 py-3">
+                        <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#64748B]">
+                          {corridor.role}
+                        </p>
+                        <p className="mt-1 text-[13px] font-semibold text-[#264065]">
+                          {corridor.city}
+                        </p>
+                        <p className="mt-0.5 text-xs font-semibold text-[#10B981]">
+                          {corridor.delay}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
-                {/* Dispatch Corridor Strip */}
-                <div className="relative z-10 mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-3">
-                  {DISPATCH_CORRIDORS.map((corridor) => (
-                    <div key={corridor.city} className="bg-[#FAF9F6] px-4 py-3.5">
-                      <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#64748B]">
-                        {corridor.role}
-                      </p>
-                      <p className="mt-1 text-sm font-semibold text-[#0F172A]">{corridor.city}</p>
-                      <p className="mt-0.5 text-xs font-semibold text-[#10B981]">
-                        {corridor.delay}
-                      </p>
-                    </div>
-                  ))}
+                {/* Right Real Inventory Photo — removes empty void & proves physical stock */}
+                <div className="relative overflow-hidden rounded-xl border border-slate-200/90 bg-slate-100">
+                  <img
+                    src={STOCK_DISTRIBUTION_IMAGE}
+                    alt="Stock réel de boîtes de lentilles et blisters WordOptique au dépôt de Fès"
+                    loading="lazy"
+                    decoding="async"
+                    className="h-[220px] w-full object-cover object-center transition-transform duration-500 ease-out hover:scale-[1.03] lg:h-full"
+                  />
+                  <div className="absolute right-3 bottom-3 left-3 rounded-lg border border-white/25 bg-[#264065]/85 px-3 py-2 text-white backdrop-blur-md">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#A9D6CD]">
+                      DÉPÔT CENTRAL · FÈS
+                    </p>
+                    <p className="text-xs font-medium text-white">
+                      31+ références prêtes à l&apos;expédition
+                    </p>
+                  </div>
                 </div>
               </article>
 
-              {/* BENTO BOX 2 (col-span-1): Traçabilité 100% — Deep Navy */}
+              {/* BENTO BOX 2 (col-span-1): Traçabilité 100% — Unclipped razor-sharp product visual */}
               <article
                 id="qualite"
                 data-bento-item
-                className="scroll-mt-24 flex flex-col justify-between overflow-hidden rounded-2xl border border-[#264065] bg-[#264065] p-8 text-white transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-1 lg:p-9"
+                className="scroll-mt-24 flex flex-col justify-between gap-5 overflow-hidden rounded-2xl border border-[#264065] bg-[#264065] p-7 text-white transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-1 lg:p-8"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
-                    <div className="inline-flex size-11 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[#A9D6CD]">
+                    <div className="inline-flex size-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[#A9D6CD]">
                       <ShieldCheck className="size-5" strokeWidth={1.5} aria-hidden="true" />
                     </div>
                     <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#A9D6CD]">
@@ -666,28 +721,46 @@ export function HomeLandingClient() {
                     </span>
                   </div>
 
-                  <h3 className="font-display mt-7 text-[22px] leading-tight font-bold tracking-[-0.02em] text-white lg:text-[24px]">
+                  <h3 className="font-display mt-5 text-[22px] leading-tight font-bold tracking-[-0.02em] text-white">
                     Traçabilité 100%
                   </h3>
-                  <p className="mt-3 text-[14px] leading-[1.7] text-slate-200">
-                    Dispositifs médicaux enregistrés et importés par circuit agréé. Chaque boîte est
-                    vérifiée à réception : numéro de lot, date de péremption et marquage CE.
+                  <p className="mt-2 text-[13.5px] leading-[1.65] text-slate-200">
+                    Dispositifs médicaux enregistrés et importés par circuit agréé. Contrôle
+                    systématique à chaque réception.
                   </p>
                 </div>
 
-                <div className="mt-7 space-y-4">
-                  <div className="overflow-hidden rounded-xl border border-white/15 bg-slate-900">
+                {/* Unclipped crisp square-proportioned preview */}
+                <div className="space-y-3.5">
+                  <div className="overflow-hidden rounded-xl border border-white/15 bg-[#DCEEF8] p-1.5">
                     <img
                       src={QUALITY_TRACEABILITY_IMAGE}
                       alt="Boîte Aqua Light HM avec numéro de lot, date de péremption et marquage CE vérifiés"
                       loading="lazy"
                       decoding="async"
-                      className="aspect-[16/10] w-full object-cover transition-transform duration-500 ease-out hover:scale-[1.03]"
+                      className="aspect-square max-h-[210px] w-full rounded-lg object-contain"
                     />
                   </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {TRACEABILITY_CHECKS.map((check) => (
+                      <span
+                        key={check}
+                        className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white"
+                      >
+                        <Check
+                          className="size-3 text-[#A9D6CD]"
+                          strokeWidth={2}
+                          aria-hidden="true"
+                        />
+                        {check}
+                      </span>
+                    ))}
+                  </div>
+
                   <Link
                     href="/contact"
-                    className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#A9D6CD] transition-colors hover:text-white"
+                    className="inline-flex min-h-[40px] items-center gap-2 text-sm font-semibold text-[#A9D6CD] transition-colors hover:text-white"
                   >
                     <span>Notre démarche qualité</span>
                     <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
@@ -695,69 +768,72 @@ export function HomeLandingClient() {
                 </div>
               </article>
 
-              {/* BENTO BOX 3 (col-span-1): 20+ Ans d'Expertise (GSAP 0 -> 20 Counter) */}
+              {/* BENTO BOX 3 (col-span-1): Prominent Editorial Owner Portrait + 20+ Ans d'Expertise */}
               <article
                 id="dirigeant"
                 data-bento-item
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-[#EBF5F2]/80 p-8 transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-1 lg:p-9"
+                className="flex flex-col justify-between gap-5 overflow-hidden rounded-2xl border border-slate-200 bg-[#EBF5F2]/80 p-6 transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-1 lg:p-7"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-4">
-                    <p className="font-display text-[48px] leading-none font-bold tracking-[-0.04em] text-[#264065]">
-                      <span data-bento-counter="20">20</span>+
-                    </p>
-                    <img
-                      src={FOUNDER_PORTRAIT_IMAGE}
-                      alt="Imad Chenouni, Gérant de WordOptique"
-                      loading="lazy"
-                      decoding="async"
-                      className="size-14 shrink-0 rounded-full border-2 border-white object-cover object-top"
-                    />
-                  </div>
+                {/* Prominent Editorial Portrait of Imad Chenouni */}
+                <div className="relative overflow-hidden rounded-xl border border-white/80 bg-white">
+                  <img
+                    src={FOUNDER_PORTRAIT_IMAGE}
+                    alt="Imad Chenouni, Gérant de WordOptique"
+                    loading="lazy"
+                    decoding="async"
+                    className="h-[215px] w-full object-cover object-top transition-transform duration-500 ease-out hover:scale-[1.03]"
+                  />
+                  <span className="absolute bottom-3 left-3 rounded-full border border-white/70 bg-white/88 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#264065] backdrop-blur-md">
+                    DIRECTION OPTICIEN
+                  </span>
+                </div>
 
-                  <h3 className="font-display mt-5 text-[22px] leading-snug font-bold tracking-[-0.02em] text-[#0F172A]">
-                    20+ Ans d&apos;Expertise
+                <div>
+                  <h3 className="font-display text-[22px] leading-snug font-bold tracking-[-0.02em] text-[#264065]">
+                    <span data-bento-counter="20">20</span>+ Ans d&apos;Expertise
                   </h3>
-                  <p className="mt-3 text-[14px] leading-[1.7] text-[#64748B]">
-                    Dirigé par Imad Chenouni, opticien-optométriste : une connaissance directe du
-                    terrain dédiée exclusivement aux opticiens et optométristes.
+                  <p className="mt-2 text-[14px] leading-[1.65] text-[#64748B]">
+                    Dirigé par{" "}
+                    <strong className="font-semibold text-[#264065]">Imad Chenouni</strong>,
+                    opticien-optométriste : une connaissance directe du terrain dédiée exclusivement
+                    aux opticiens et optométristes.
                   </p>
                 </div>
 
-                <p className="mt-6 border-t border-slate-200/90 pt-4 text-[13px] font-semibold text-[#264065]">
-                  Imad Chenouni · Direction Opticien
+                <p className="border-t border-slate-200/90 pt-3.5 text-[12.5px] font-semibold text-[#264065]">
+                  Imad Chenouni · Opticien-Optométriste
                 </p>
               </article>
 
               {/* BENTO BOX 4 (col-span-2): Prix Dégressifs Transparents */}
               <article
                 data-bento-item
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-8 transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-2 lg:p-10"
+                className="flex flex-col justify-between gap-6 rounded-2xl border border-slate-200 bg-white p-7 transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-2 lg:p-8"
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div className="inline-flex size-11 items-center justify-center rounded-xl bg-[#E6F4F1] text-[#264065]">
+                    <div className="inline-flex size-10 items-center justify-center rounded-xl bg-[#E6F4F1] text-[#264065]">
                       <TrendingDown className="size-5" strokeWidth={1.5} aria-hidden="true" />
                     </div>
                     <Link
                       href="/catalogue-pro"
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-slate-200 bg-[#FAF9F6] px-4 text-xs font-semibold text-[#264065] transition-colors hover:border-[#264065]"
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-slate-200 bg-[#FAF9F6] px-4 text-xs font-semibold text-[#264065] transition-colors hover:border-[#264065]"
                     >
                       <span>Explorer les 32 références</span>
                       <ArrowUpRight className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
                     </Link>
                   </div>
 
-                  <h3 className="font-display mt-7 text-[24px] leading-tight font-bold tracking-[-0.02em] text-[#0F172A] lg:text-[28px]">
+                  <h3 className="font-display mt-5 text-[24px] leading-tight font-bold tracking-[-0.02em] text-[#264065] lg:text-[26px]">
                     Prix Dégressifs Transparents
                   </h3>
-                  <p className="mt-3 max-w-[38rem] text-[15px] leading-[1.7] text-[#64748B]">
+                  <p className="mt-2.5 max-w-[38rem] text-[14.5px] leading-[1.68] text-[#64748B]">
                     Grille tarifaire B2B confidentielle pour préserver vos marges en magasin, avec
                     remises par palier dès 10 boîtes et conditions dédiées aux volumes récurrents.
                   </p>
                 </div>
 
-                <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   {PRICING_TIERS.map((item) => (
                     <div
                       key={item.tier}
@@ -766,22 +842,37 @@ export function HomeLandingClient() {
                       <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#10B981]">
                         {item.tier}
                       </p>
-                      <p className="mt-1.5 text-sm font-bold text-[#0F172A]">{item.volume}</p>
+                      <p className="mt-1.5 text-sm font-bold text-[#264065]">{item.volume}</p>
                       <p className="mt-1 text-xs leading-5 text-[#64748B]">{item.detail}</p>
                     </div>
                   ))}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 pt-4">
+                  <p className="text-xs text-[#64748B]">
+                    Tarifs communiqués uniquement aux professionnels de l&apos;optique.
+                  </p>
+                  <a
+                    href={HERO_WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[40px] items-center gap-2 text-sm font-semibold text-[#10B981] transition-colors hover:text-[#059669]"
+                  >
+                    <MessageCircle className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                    <span>Recevoir la grille sur WhatsApp</span>
+                  </a>
                 </div>
               </article>
             </div>
           </div>
         </section>
 
-        {/* 3. BRAND SHOWCASE — MINIMALIST GRAYSCALE ARCHITECTURAL GRID */}
+        {/* 3. BRAND SHOWCASE — TIGHT, SCANNABLE GRAYSCALE ARCHITECTURAL GRID */}
         <section
           ref={brandsRef}
           id="marques"
           aria-labelledby="brands-title"
-          className="scroll-mt-20 border-y border-slate-200 bg-white py-24 lg:py-32"
+          className="scroll-mt-20 border-y border-slate-200 bg-white py-20 lg:py-28"
         >
           <div className="mx-auto w-full max-w-[1200px] px-6">
             <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
@@ -791,7 +882,7 @@ export function HomeLandingClient() {
                 </p>
                 <h2
                   id="brands-title"
-                  className="font-display mt-3 text-[30px] leading-[1.12] font-bold tracking-[-0.025em] text-[#0F172A] lg:text-[40px]"
+                  className="font-display mt-3 text-[30px] leading-[1.12] font-bold tracking-[-0.025em] text-[#264065] lg:text-[40px]"
                 >
                   Nos marques exclusives &amp; partenaires
                 </h2>
@@ -806,8 +897,8 @@ export function HomeLandingClient() {
             </div>
 
             {/* Exclusive Brands Band */}
-            <div className="mt-14">
-              <div className="mb-4 flex items-center justify-between">
+            <div className="mt-12">
+              <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
                 <h3 className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#264065]">
                   <Sparkles
                     className="size-3.5 text-[#10B981]"
@@ -830,12 +921,12 @@ export function HomeLandingClient() {
                     key={brand.slug}
                     href={`/catalogue-pro?marque=${encodeURIComponent(brand.slug)}`}
                     data-brand-cell
-                    className="group relative flex min-h-[176px] flex-col justify-between bg-[#FAF9F6] p-7 transition-colors duration-300 hover:bg-white"
+                    className="group relative flex min-h-[148px] flex-col justify-between bg-[#FAF9F6] p-6 transition-colors duration-300 hover:bg-white"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400 transition-colors duration-300 group-hover:text-[#10B981]">
-                        <span className="size-1.5 rounded-full bg-slate-300 transition-colors duration-300 group-hover:bg-[#10B981]" />
-                        Exclusif
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#64748B] transition-colors duration-300 group-hover:border-[#10B981]/40 group-hover:text-[#10B981]">
+                        <span className="size-1.5 rounded-full bg-[#10B981]" />
+                        {BRAND_CATEGORY_TAGS[brand.slug] ?? "Exclusif"}
                       </span>
                       <ArrowUpRight
                         className="size-4 text-slate-300 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#10B981]"
@@ -844,9 +935,9 @@ export function HomeLandingClient() {
                       />
                     </div>
 
-                    <div className="my-5">
+                    <div className="my-3.5">
                       <span
-                        className={`font-display block text-[22px] leading-tight text-slate-400 grayscale transition-all duration-300 group-hover:text-[#264065] group-hover:grayscale-0 ${
+                        className={`font-display block text-[21px] leading-tight text-slate-400 grayscale transition-all duration-300 group-hover:text-[#264065] group-hover:grayscale-0 ${
                           BRAND_WORDMARK_STYLES[brand.slug] ?? "font-bold"
                         }`}
                       >
@@ -854,7 +945,7 @@ export function HomeLandingClient() {
                       </span>
                     </div>
 
-                    <p className="text-xs leading-5 text-[#64748B] transition-colors duration-300 group-hover:text-[#0F172A]">
+                    <p className="text-xs leading-5 text-[#64748B] transition-colors duration-300 group-hover:text-[#264065]">
                       {brand.detail}
                     </p>
                   </Link>
@@ -863,8 +954,8 @@ export function HomeLandingClient() {
             </div>
 
             {/* Partner Brands Band */}
-            <div className="mt-12">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="mt-10">
+              <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#64748B]">
                   Nos marques partenaires
                 </h3>
@@ -882,11 +973,11 @@ export function HomeLandingClient() {
                     key={brand.slug}
                     href={`/catalogue-pro?marque=${encodeURIComponent(brand.slug)}`}
                     data-brand-cell
-                    className="group flex min-h-[144px] flex-col justify-between bg-white p-6 transition-colors duration-300 hover:bg-[#FAF9F6]"
+                    className="group flex min-h-[126px] flex-col justify-between bg-white p-5 transition-colors duration-300 hover:bg-[#FAF9F6]"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-slate-400 transition-colors duration-300 group-hover:text-[#264065]">
-                        Partenaire
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-slate-400 transition-colors duration-300 group-hover:text-[#264065]">
+                        {BRAND_CATEGORY_TAGS[brand.slug] ?? "Partenaire"}
                       </span>
                       <ArrowUpRight
                         className="size-3.5 text-slate-300 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#10B981]"
@@ -896,7 +987,7 @@ export function HomeLandingClient() {
                     </div>
 
                     <span
-                      className={`font-display my-3 block text-[20px] leading-tight text-slate-400 grayscale transition-all duration-300 group-hover:text-[#264065] group-hover:grayscale-0 ${
+                      className={`font-display my-2.5 block text-[19px] leading-tight text-slate-400 grayscale transition-all duration-300 group-hover:text-[#264065] group-hover:grayscale-0 ${
                         BRAND_WORDMARK_STYLES[brand.slug] ?? "font-semibold"
                       }`}
                     >
@@ -910,12 +1001,12 @@ export function HomeLandingClient() {
                 <Link
                   href="/catalogue-pro"
                   data-brand-cell
-                  className="group flex min-h-[144px] flex-col justify-between bg-[#264065] p-6 text-white transition-colors duration-300 hover:bg-[#1E3454]"
+                  className="group flex min-h-[126px] flex-col justify-between bg-[#264065] p-5 text-white transition-colors duration-300 hover:bg-[#1E3454]"
                 >
                   <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A9D6CD]">
                     CATALOGUE PRO
                   </span>
-                  <span className="font-display my-3 inline-flex items-center gap-2 text-[18px] font-semibold">
+                  <span className="font-display my-2.5 inline-flex items-center gap-2 text-[17px] font-semibold">
                     <span>Toutes les fiches</span>
                     <ArrowRight
                       className="size-4 text-[#A9D6CD] transition-transform duration-300 group-hover:translate-x-1"
@@ -924,7 +1015,7 @@ export function HomeLandingClient() {
                     />
                   </span>
                   <p className="text-xs leading-5 text-slate-300">
-                    Paramètres techniques complets &amp; devis WhatsApp
+                    Paramètres techniques &amp; devis WhatsApp
                   </p>
                 </Link>
               </div>
@@ -937,7 +1028,7 @@ export function HomeLandingClient() {
           ref={stepsRef}
           id="etapes"
           aria-labelledby="steps-title"
-          className="scroll-mt-20 mx-auto w-full max-w-[1200px] px-6 py-24 lg:py-32"
+          className="scroll-mt-20 mx-auto w-full max-w-[1200px] px-6 py-20 lg:py-28"
         >
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-[38rem]">
@@ -946,7 +1037,7 @@ export function HomeLandingClient() {
               </p>
               <h2
                 id="steps-title"
-                className="font-display mt-3 text-[30px] leading-[1.12] font-bold tracking-[-0.025em] text-[#0F172A] lg:text-[40px]"
+                className="font-display mt-3 text-[30px] leading-[1.12] font-bold tracking-[-0.025em] text-[#264065] lg:text-[40px]"
               >
                 Comment commander chez WordOptique
               </h2>
@@ -958,7 +1049,7 @@ export function HomeLandingClient() {
             </div>
           </div>
 
-          <ol className="mt-14 grid grid-cols-1 gap-8 md:grid-cols-3 lg:gap-10">
+          <ol className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3 lg:gap-10">
             {ORDER_STEPS.map((step) => {
               const Icon = step.icon;
               return (
@@ -969,7 +1060,7 @@ export function HomeLandingClient() {
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="font-display text-[42px] leading-none font-bold tracking-[-0.04em] text-[#A9D6CD]">
+                      <span className="font-display text-[40px] leading-none font-bold tracking-[-0.04em] text-[#A9D6CD]">
                         {step.index}
                       </span>
                       <div className="inline-flex size-10 items-center justify-center rounded-full bg-[#E6F4F1] text-[#264065]">
@@ -977,15 +1068,15 @@ export function HomeLandingClient() {
                       </div>
                     </div>
 
-                    <h3 className="font-display mt-7 text-[20px] leading-snug font-bold tracking-[-0.02em] text-[#0F172A]">
+                    <h3 className="font-display mt-6 text-[20px] leading-snug font-bold tracking-[-0.02em] text-[#264065]">
                       {step.title}
                     </h3>
-                    <p className="mt-3 text-[15px] leading-[1.7] text-[#64748B]">
+                    <p className="mt-2.5 text-[15px] leading-[1.7] text-[#64748B]">
                       {step.description}
                     </p>
                   </div>
 
-                  <p className="mt-6 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#10B981]">
+                  <p className="mt-5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#10B981]">
                     {step.meta}
                   </p>
                 </li>
@@ -993,7 +1084,7 @@ export function HomeLandingClient() {
             })}
           </ol>
 
-          <div className="mt-12 flex flex-wrap items-center gap-4">
+          <div className="mt-10 flex flex-wrap items-center gap-4">
             <a
               href={WHATSAPP_LINKS.howToOrder}
               target="_blank"
@@ -1017,7 +1108,7 @@ export function HomeLandingClient() {
         <section
           ref={faqRef}
           aria-labelledby="faq-title"
-          className="border-t border-slate-200 bg-white py-24 lg:py-28"
+          className="border-t border-slate-200 bg-white py-20 lg:py-24"
         >
           <div data-section-reveal className="mx-auto max-w-[800px] px-6">
             <p className="text-center font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#10B981]">
@@ -1025,7 +1116,7 @@ export function HomeLandingClient() {
             </p>
             <h2
               id="faq-title"
-              className="font-display mt-3 text-center text-[30px] leading-[1.15] font-bold tracking-[-0.025em] text-[#0F172A] lg:text-[38px]"
+              className="font-display mt-3 text-center text-[30px] leading-[1.15] font-bold tracking-[-0.025em] text-[#264065] lg:text-[38px]"
             >
               Tout savoir sur l&apos;approvisionnement B2B
             </h2>
@@ -1059,7 +1150,7 @@ export function HomeLandingClient() {
         </section>
 
         {/* 6. FINAL CTA BAND */}
-        <section aria-labelledby="final-cta-title" className="bg-[#264065] px-6 py-24 text-white">
+        <section aria-labelledby="final-cta-title" className="bg-[#264065] px-6 py-20 text-white">
           <div className="mx-auto flex w-full max-w-[1200px] flex-col items-start justify-between gap-10 lg:flex-row lg:items-center">
             <div className="max-w-[38rem]">
               <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#A9D6CD]">

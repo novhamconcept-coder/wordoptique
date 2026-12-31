@@ -343,7 +343,7 @@ export function SiteHeader() {
             <div className="hidden items-center gap-8 md:flex">
               <a
                 href={CONTACT_PHONE_HREF}
-                className="inline-flex items-center gap-2 whitespace-nowrap text-[15px] font-semibold text-[#0B3B6F] transition-opacity hover:opacity-80"
+                className="inline-flex items-center gap-2 whitespace-nowrap text-[15px] font-semibold text-[#264065] transition-opacity hover:opacity-80"
               >
                 <Phone className="size-4 shrink-0" aria-hidden="true" />
                 <span>{CONTACT_PHONE_DISPLAY}</span>

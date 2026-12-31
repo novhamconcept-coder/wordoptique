@@ -1,50 +1,49 @@
-import { QueryClient } from "@tanstack/react-query";
-import { createRouter, rootRouteId } from "@tanstack/react-router";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { routeTree } from "@/routeTree.gen";
+import robots from "@/app/robots";
+import sitemap from "@/app/sitemap";
 
-// Match routes without running loaders or rendering: loaders may need a server or
-// network the test run lacks, and jsdom never loads the stylesheets React waits on.
-describe("App routing", () => {
-  it("matches a page for / instead of falling back to not found", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+const EXPECTED_ROUTES = [
+  "/",
+  "/catalogue-pro",
+  "/contact",
+  "/fournisseur-lentilles-casablanca",
+  "/fournisseur-lentilles-rabat",
+  "/fournisseur-lentilles-agadir",
+  "/fournisseur-lentilles-marrakech",
+  "/fournisseur-lentilles-settat",
+  "/fournisseur-lentilles-khouribga",
+  "/fournisseur-lentilles-safi",
+] as const;
 
-    const matches = router.matchRoutes("/");
+describe("Next.js App Router routes & SEO metadata", () => {
+  it("has an App Router page.tsx file for every expected route and omits /a-propos", () => {
+    const appDir = path.resolve(process.cwd(), "src/app");
 
-    expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+    for (const route of EXPECTED_ROUTES) {
+      const pagePath =
+        route === "/"
+          ? path.join(appDir, "page.tsx")
+          : path.join(appDir, route.slice(1), "page.tsx");
+      expect(existsSync(pagePath), `Expected page file at ${pagePath}`).toBe(true);
+    }
+
+    expect(existsSync(path.join(appDir, "a-propos", "page.tsx"))).toBe(false);
+    expect(existsSync(path.join(appDir, "layout.tsx"))).toBe(true);
+    expect(existsSync(path.join(appDir, "not-found.tsx"))).toBe(true);
+    expect(existsSync(path.join(appDir, "api", "revalidate", "route.ts"))).toBe(true);
   });
 
-  it("matches /contact cleanly and does not route /a-propos", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+  it("publishes all 10 routes in sitemap.ts and exposes robots.ts pointing to sitemap.xml", () => {
+    const entries = sitemap();
+    const paths = entries.map((entry) => new URL(entry.url).pathname);
 
-    expect(router.matchRoutes("/contact").at(-1)?.routeId).toBe("/contact");
-    expect(router.matchRoutes("/a-propos").at(-1)?.routeId).not.toBe("/a-propos");
-  });
+    expect(paths).toEqual([...EXPECTED_ROUTES]);
+    expect(paths).not.toContain("/a-propos");
 
-  it("matches all localized SEO city routes cleanly", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
-
-    expect(router.matchRoutes("/fournisseur-lentilles-casablanca").at(-1)?.routeId).toBe(
-      "/fournisseur-lentilles-casablanca",
-    );
-    expect(router.matchRoutes("/fournisseur-lentilles-rabat").at(-1)?.routeId).toBe(
-      "/fournisseur-lentilles-rabat",
-    );
-    expect(router.matchRoutes("/fournisseur-lentilles-agadir").at(-1)?.routeId).toBe(
-      "/fournisseur-lentilles-agadir",
-    );
-    expect(router.matchRoutes("/fournisseur-lentilles-marrakech").at(-1)?.routeId).toBe(
-      "/fournisseur-lentilles-marrakech",
-    );
-    expect(router.matchRoutes("/fournisseur-lentilles-settat").at(-1)?.routeId).toBe(
-      "/fournisseur-lentilles-settat",
-    );
-    expect(router.matchRoutes("/fournisseur-lentilles-khouribga").at(-1)?.routeId).toBe(
-      "/fournisseur-lentilles-khouribga",
-    );
-    expect(router.matchRoutes("/fournisseur-lentilles-safi").at(-1)?.routeId).toBe(
-      "/fournisseur-lentilles-safi",
-    );
+    const robotsConfig = robots();
+    expect(robotsConfig.sitemap).toMatch(/\/sitemap\.xml$/);
   });
 });

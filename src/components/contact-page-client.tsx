@@ -1,5 +1,6 @@
+"use client";
+
 import { useState, type FormEvent } from "react";
-import { createFileRoute } from "@tanstack/react-router";
 import { MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 
@@ -19,10 +20,6 @@ import {
   WHATSAPP_LINKS,
 } from "@/lib/contact-links";
 
-const pageTitle = "Contactez WordOptique — Distributeur B2B de lentilles au Maroc";
-const pageDescription =
-  "Contactez WordOptique sur WhatsApp au 06 79 61 36 53 ou par téléphone au siège de Fès (05 35 65 74 98 / 05 35 65 79 14), ou demandez à être rappelé sous 24h ouvrées.";
-
 const MAPS_EMBED_URL = "https://www.google.com/maps?q=Fes,+Maroc&output=embed";
 const MAPS_LINK_URL = "https://www.google.com/maps/search/?api=1&query=Fes,+Maroc";
 
@@ -35,21 +32,6 @@ const INITIAL_VALUES: CallbackRequest = {
 };
 
 type CallbackErrors = Partial<Record<keyof CallbackRequest, string | undefined>>;
-
-export const Route = createFileRoute("/contact")({
-  head: () => ({
-    meta: [
-      { title: pageTitle },
-      { name: "description", content: pageDescription },
-      { property: "og:title", content: pageTitle },
-      { property: "og:description", content: pageDescription },
-      { property: "og:type", content: "website" },
-      { property: "og:locale", content: "fr_FR" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: ContactPage,
-});
 
 export function ContactPage() {
   const [values, setValues] = useState<CallbackRequest>(INITIAL_VALUES);

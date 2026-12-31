@@ -1,15 +1,11 @@
-import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRootRouteWithContext,
-  createRoute,
-  createRouter,
-  RouterProvider,
-} from "@tanstack/react-router";
 import { toast } from "sonner";
+
+let mockPathname = "/";
+vi.mock("next/navigation", () => ({
+  usePathname: () => mockPathname,
+}));
 
 import {
   CONTACT_PHONE_DISPLAY,
@@ -30,7 +26,11 @@ import { CATALOG_PRODUCTS } from "@/lib/catalog-data";
 import { buildSanityImageUrl, fetchCatalogProducts, mapSanityProduct } from "@/lib/sanity";
 import { BRANDS, EXCLUSIVE_BRANDS, FAQ_ITEMS, PARTNER_BRANDS } from "@/lib/wordoptique-content";
 import { callbackRequestSchema } from "@/lib/callback-schema";
+import { CatalogueProPage } from "@/components/catalogue-pro-client";
 import { CityLandingPage } from "@/components/city-landing-page";
+import { ContactPage } from "@/components/contact-page-client";
+import { FaqAccordion } from "@/components/faq-accordion";
+import { ScrollRevealObserver } from "@/components/scroll-reveal-observer";
 import {
   BrandCard,
   SiteFooter,
@@ -38,69 +38,11 @@ import {
   StickyMobileActionBar,
   WhatsAppButton,
 } from "@/components/site-shell";
-import { RootComponent } from "@/routes/__root";
-import { CatalogueProPage } from "@/routes/catalogue-pro";
-import { AgadirLandingPage } from "@/routes/fournisseur-lentilles-agadir";
-import { CasablancaLandingPage } from "@/routes/fournisseur-lentilles-casablanca";
-import { MarrakechLandingPage } from "@/routes/fournisseur-lentilles-marrakech";
-import { RabatLandingPage } from "@/routes/fournisseur-lentilles-rabat";
-import { FaqAccordion, WordOptiqueHome } from "@/routes/index";
-import { ContactPage } from "@/routes/contact";
-
-function renderWithRouter(ui: React.ReactNode) {
-  const rootRoute = createRootRoute({
-    component: () => <>{ui}</>,
-  });
-  const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: "/" });
-  const contactRoute = createRoute({ getParentRoute: () => rootRoute, path: "/contact" });
-  const catalogueRoute = createRoute({ getParentRoute: () => rootRoute, path: "/catalogue-pro" });
-  const casablancaRoute = createRoute({
-    getParentRoute: () => rootRoute,
-    path: "/fournisseur-lentilles-casablanca",
-  });
-  const rabatRoute = createRoute({
-    getParentRoute: () => rootRoute,
-    path: "/fournisseur-lentilles-rabat",
-  });
-  const agadirRoute = createRoute({
-    getParentRoute: () => rootRoute,
-    path: "/fournisseur-lentilles-agadir",
-  });
-  const marrakechRoute = createRoute({
-    getParentRoute: () => rootRoute,
-    path: "/fournisseur-lentilles-marrakech",
-  });
-  const settatRoute = createRoute({
-    getParentRoute: () => rootRoute,
-    path: "/fournisseur-lentilles-settat",
-  });
-  const khouribgaRoute = createRoute({
-    getParentRoute: () => rootRoute,
-    path: "/fournisseur-lentilles-khouribga",
-  });
-  const safiRoute = createRoute({
-    getParentRoute: () => rootRoute,
-    path: "/fournisseur-lentilles-safi",
-  });
-  const routeTree = rootRoute.addChildren([
-    indexRoute,
-    contactRoute,
-    catalogueRoute,
-    casablancaRoute,
-    rabatRoute,
-    agadirRoute,
-    marrakechRoute,
-    settatRoute,
-    khouribgaRoute,
-    safiRoute,
-  ]);
-  const router = createRouter({
-    routeTree,
-    history: createMemoryHistory({ initialEntries: ["/"] }),
-  });
-
-  return render(<RouterProvider router={router} />);
-}
+import AgadirLandingPage from "@/app/fournisseur-lentilles-agadir/page";
+import CasablancaLandingPage from "@/app/fournisseur-lentilles-casablanca/page";
+import MarrakechLandingPage from "@/app/fournisseur-lentilles-marrakech/page";
+import RabatLandingPage from "@/app/fournisseur-lentilles-rabat/page";
+import WordOptiqueHome from "@/app/page";
 
 describe("WordOptique contact links & metadata rules", () => {
   it("uses 06 79 61 36 53 for WhatsApp/mobile and Fès head office numbers", () => {
@@ -143,7 +85,7 @@ describe("WordOptique contact links & metadata rules", () => {
 
 describe("Header & Footer navigation + WhatsApp standardization", () => {
   it("contains main nav items, Villes dropdown with Casablanca, and footer city links", async () => {
-    renderWithRouter(
+    render(
       <>
         <SiteHeader />
         <SiteFooter />
@@ -270,7 +212,7 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
   });
 
   it("renders Fès headquarters, catalog section, visual photography, and animations on homepage", async () => {
-    const { container } = renderWithRouter(<WordOptiqueHome />);
+    const { container } = render(<WordOptiqueHome />);
 
     const heroImg = await screen.findByAltText(
       "Stock de boîtes de lentilles de contact et blisters stériles WordOptique",
@@ -382,7 +324,7 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
 
 describe("Casablanca localized SEO landing page", () => {
   it("renders updated Casablanca copy, 3 cards, local phones, WhatsApp CTA, SEO text, and FAQ", async () => {
-    renderWithRouter(<CasablancaLandingPage />);
+    render(<CasablancaLandingPage />);
 
     expect(
       await screen.findByRole("heading", {
@@ -476,7 +418,7 @@ describe("Casablanca localized SEO landing page", () => {
 
 describe("Rabat localized SEO landing page", () => {
   it("renders exact Rabat copy, 3 cards, local phones, WhatsApp CTA, SEO text, FAQ, and footer CTA", async () => {
-    renderWithRouter(<RabatLandingPage />);
+    render(<RabatLandingPage />);
 
     expect(
       await screen.findByRole("heading", {
@@ -560,7 +502,7 @@ describe("Rabat localized SEO landing page", () => {
 
 describe("Agadir localized SEO landing page", () => {
   it("renders exact Agadir copy, 3 cards, local phones, WhatsApp CTA, SEO text, FAQ, and footer CTA", async () => {
-    renderWithRouter(<AgadirLandingPage />);
+    render(<AgadirLandingPage />);
 
     expect(
       await screen.findByRole("heading", {
@@ -648,7 +590,7 @@ describe("Agadir localized SEO landing page", () => {
 
 describe("Marrakech localized SEO landing page", () => {
   it("renders exact Marrakech copy, 3 cards, 3 local phones, WhatsApp CTA, SEO text, FAQ, and footer CTA", async () => {
-    renderWithRouter(<MarrakechLandingPage />);
+    render(<MarrakechLandingPage />);
 
     expect(
       await screen.findByRole("heading", {
@@ -745,7 +687,7 @@ describe("Localized SEO city landing pages", () => {
     const benefitDescriptions = new Set<string>();
 
     for (const cityData of CITY_PAGE_LIST) {
-      const { unmount } = renderWithRouter(<CityLandingPage data={cityData} />);
+      const { unmount } = render(<CityLandingPage data={cityData} />);
 
       expect(
         await screen.findByRole("heading", {
@@ -853,7 +795,7 @@ describe("BrandCard (CHANGE 5)", () => {
     expect(PARTNER_BRANDS).toHaveLength(7);
     expect(BRANDS).toHaveLength(11);
     for (const brand of EXCLUSIVE_BRANDS) {
-      const { unmount } = renderWithRouter(<BrandCard brand={brand} variant="exclusive" />);
+      const { unmount } = render(<BrandCard brand={brand} variant="exclusive" />);
       const link = await screen.findByRole("link");
       expect(link).toHaveAttribute("href", `/catalogue-pro?marque=${brand.slug}`);
       expect(link.className).toContain("border-[#00A99D]");
@@ -863,7 +805,7 @@ describe("BrandCard (CHANGE 5)", () => {
       unmount();
     }
     for (const brand of PARTNER_BRANDS) {
-      const { unmount } = renderWithRouter(<BrandCard brand={brand} variant="partner" />);
+      const { unmount } = render(<BrandCard brand={brand} variant="partner" />);
       const link = await screen.findByRole("link");
       expect(link).toHaveAttribute("href", `/catalogue-pro?marque=${brand.slug}`);
       expect(link.className).toContain("border-[#E4E7EC]");
@@ -878,7 +820,7 @@ describe("BrandCard (CHANGE 5)", () => {
 describe("B2B CatalogueProPage (/catalogue-pro)", () => {
   it("renders all 32 catalog references without public prices, supports category/search/brand filtering and WhatsApp quotes", async () => {
     expect(CATALOG_PRODUCTS).toHaveLength(32);
-    const { container } = renderWithRouter(<CatalogueProPage />);
+    const { container } = render(<CatalogueProPage />);
 
     expect(
       await screen.findByRole("heading", {
@@ -943,7 +885,7 @@ describe("B2B CatalogueProPage (/catalogue-pro)", () => {
   });
 
   it("supports initialBrandSlug pre-filtering from homepage brand cards", async () => {
-    renderWithRouter(<CatalogueProPage initialBrandSlug="markennovy" />);
+    render(<CatalogueProPage initialBrandSlug="markennovy" />);
 
     expect(await screen.findByText("3 références affichées")).toBeInTheDocument();
     expect(screen.getByText("Mylo (Mark'ennovy)")).toBeInTheDocument();
@@ -1164,40 +1106,35 @@ describe("Client-side navigation scroll reveal", () => {
     }));
 
     try {
-      const testRoot = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-        component: RootComponent,
-      });
-      const indexRoute = createRoute({
-        getParentRoute: () => testRoot,
-        path: "/",
-        component: WordOptiqueHome,
-      });
-      const rabatRoute = createRoute({
-        getParentRoute: () => testRoot,
-        path: "/fournisseur-lentilles-rabat",
-        component: RabatLandingPage,
-      });
-      const contactRoute = createRoute({
-        getParentRoute: () => testRoot,
-        path: "/contact",
-        component: ContactPage,
-      });
-      const router = createRouter({
-        routeTree: testRoot.addChildren([indexRoute, rabatRoute, contactRoute]),
-        context: { queryClient: new QueryClient() },
-        history: createMemoryHistory({ initialEntries: ["/"] }),
-      });
-
-      const { container } = render(<RouterProvider router={router} />);
+      mockPathname = "/";
+      const { container, rerender } = render(
+        <>
+          <ScrollRevealObserver />
+          <WordOptiqueHome />
+        </>,
+      );
 
       await screen.findByRole("heading", {
         level: 1,
         name: "Distributeur B2B de lentilles de contact au Maroc",
       });
 
-      // Navigate via header Villes -> Rabat
-      fireEvent.click(screen.getByRole("button", { name: "Villes" }));
-      fireEvent.click(screen.getByRole("menuitem", { name: "Rabat, Salé & Témara" }));
+      await waitFor(() => {
+        const revealSections = Array.from(container.querySelectorAll("[data-reveal]"));
+        expect(revealSections.length).toBeGreaterThanOrEqual(5);
+        revealSections.forEach((section) => {
+          expect(section.classList.contains("is-visible")).toBe(true);
+        });
+      });
+
+      // Simulate Next.js client navigation to /fournisseur-lentilles-rabat
+      mockPathname = "/fournisseur-lentilles-rabat";
+      rerender(
+        <>
+          <ScrollRevealObserver />
+          <RabatLandingPage />
+        </>,
+      );
 
       await screen.findByRole("heading", {
         level: 1,
@@ -1212,13 +1149,14 @@ describe("Client-side navigation scroll reveal", () => {
         });
       });
 
-      // Navigate via header Contact link
-      const headerNav = screen.getByRole("navigation", { name: "Navigation principale" });
-      const contactLink = Array.from(headerNav.querySelectorAll("a")).find(
-        (link) => link.textContent === "Contact",
+      // Simulate Next.js client navigation to /contact
+      mockPathname = "/contact";
+      rerender(
+        <>
+          <ScrollRevealObserver />
+          <ContactPage />
+        </>,
       );
-      expect(contactLink).toBeDefined();
-      fireEvent.click(contactLink!);
 
       await screen.findByRole("heading", { level: 1, name: "Contactez WordOptique" });
 
@@ -1230,6 +1168,7 @@ describe("Client-side navigation scroll reveal", () => {
         });
       });
     } finally {
+      mockPathname = "/";
       window.IntersectionObserver = originalObserver;
       window.matchMedia = originalMatchMedia;
     }
@@ -1238,7 +1177,7 @@ describe("Client-side navigation scroll reveal", () => {
 
 describe("Homepage founder section (Le mot du dirigeant)", () => {
   it("renders L'EXPERTISE DU DIRIGEANT above Ils nous font confiance with exact copy and portrait styling", async () => {
-    const { container } = renderWithRouter(<WordOptiqueHome />);
+    const { container } = render(<WordOptiqueHome />);
 
     expect(await screen.findByText("L'EXPERTISE DU DIRIGEANT")).toBeInTheDocument();
     const heading = screen.getByRole("heading", {

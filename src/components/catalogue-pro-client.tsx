@@ -1,6 +1,7 @@
+"use client";
+
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   CalendarClock,
@@ -19,57 +20,7 @@ import {
   type CatalogProduct,
 } from "@/lib/catalog-data";
 import { WHATSAPP_LINKS } from "@/lib/contact-links";
-import { fetchCatalogProducts, getSanityConfig } from "@/lib/sanity";
 import { BRANDS } from "@/lib/wordoptique-content";
-
-const pageTitle = "Catalogue professionnel B2B — Lentilles, entretien & diagnostic | WordOptique";
-const pageDescription =
-  "Consultez le catalogue B2B WordOptique réservé aux opticiens et optométristes : Energy Lens, Aqua Light HM & GP, Celestine, Aveo, Mark'ennovy, Oté, Speciality, Smartlens, Lenticon, Dreamcon. Tarifs sur WhatsApp.";
-
-export type CatalogueSearch = {
-  marque?: string;
-};
-
-export const Route = createFileRoute("/catalogue-pro")({
-  validateSearch: (search: Record<string, unknown>): CatalogueSearch => {
-    const raw = search["marque"];
-    const marque = typeof raw === "string" && raw.trim() ? raw.trim() : undefined;
-    return marque ? { marque } : {};
-  },
-  loader: async () => fetchCatalogProducts(),
-  head: () => ({
-    meta: [
-      { title: pageTitle },
-      { name: "description", content: pageDescription },
-      { property: "og:title", content: pageTitle },
-      { property: "og:description", content: pageDescription },
-      { property: "og:type", content: "website" },
-      { property: "og:locale", content: "fr_FR" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: CatalogueProRoute,
-});
-
-function CatalogueProRoute() {
-  const { marque } = Route.useSearch();
-  const loaderData = Route.useLoaderData();
-  const sanityConfig = getSanityConfig();
-
-  const { data } = useQuery({
-    queryKey: ["catalog-products", sanityConfig?.projectId ?? "local", sanityConfig?.dataset ?? ""],
-    queryFn: () => fetchCatalogProducts(sanityConfig),
-    placeholderData: loaderData,
-    enabled: Boolean(sanityConfig),
-    staleTime: 10_000,
-    refetchOnMount: "always",
-    refetchOnWindowFocus: true,
-  });
-
-  return (
-    <CatalogueProPage initialBrandSlug={marque} products={data?.products ?? loaderData.products} />
-  );
-}
 
 export function CatalogueProPage({
   initialBrandSlug,
@@ -319,7 +270,7 @@ export function CatalogueProPage({
             </p>
           </div>
           <Link
-            to="/contact"
+            href="/contact"
             className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary-hover"
           >
             Contacter WordOptique <ArrowRight className="size-4" aria-hidden="true" />

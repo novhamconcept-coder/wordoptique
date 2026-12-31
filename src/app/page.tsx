@@ -1,10 +1,9 @@
-import { useState, type KeyboardEvent } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import type { Metadata } from "next";
+import Link from "next/link";
 import {
   ArrowRight,
   Award,
   BadgeCheck,
-  ChevronDown,
   Clock,
   FileCheck2,
   MessageCircle,
@@ -14,9 +13,10 @@ import {
   Warehouse,
 } from "lucide-react";
 
+import { FaqAccordion } from "@/components/faq-accordion";
 import { BrandCard, CallButton, WhatsAppButton, WhatsAppMicroCopy } from "@/components/site-shell";
 import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_HREF, WHATSAPP_LINKS } from "@/lib/contact-links";
-import { EXCLUSIVE_BRANDS, FAQ_ITEMS, PARTNER_BRANDS } from "@/lib/wordoptique-content";
+import { EXCLUSIVE_BRANDS, PARTNER_BRANDS } from "@/lib/wordoptique-content";
 
 const HERO_MEDICAL_SUPPLIES_IMAGE = "/hero-distribution.png";
 const QUALITY_TRACEABILITY_IMAGE = "/produit.png";
@@ -29,6 +29,22 @@ const pageTitle =
   "WordOptique — Distributeur B2B de lentilles de contact au Maroc | WhatsApp 06 79 61 36 53";
 const pageDescription =
   "Distributeur B2B de lentilles de contact au Maroc et en Afrique. Marques officielles, stock réel à Fès, traçabilité réglementaire. Catalogue et prix par WhatsApp — réponse sous 24h.";
+
+export const metadata: Metadata = {
+  title: pageTitle,
+  description: pageDescription,
+  openGraph: {
+    title: pageTitle,
+    description: pageDescription,
+    type: "website",
+    locale: "fr_FR",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: pageTitle,
+    description: pageDescription,
+  },
+};
 
 const reasons = [
   {
@@ -85,22 +101,7 @@ const heroMicroStats = [
   },
 ] as const;
 
-export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: pageTitle },
-      { name: "description", content: pageDescription },
-      { property: "og:title", content: pageTitle },
-      { property: "og:description", content: pageDescription },
-      { property: "og:type", content: "website" },
-      { property: "og:locale", content: "fr_FR" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: WordOptiqueHome,
-});
-
-export function WordOptiqueHome() {
+export default function WordOptiqueHome() {
   return (
     <main id="top" className="bg-background text-foreground">
       <div className="overflow-x-clip">
@@ -266,7 +267,7 @@ export function WordOptiqueHome() {
 
           <div className="mt-10 text-center">
             <Link
-              to="/catalogue-pro"
+              href="/catalogue-pro"
               className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary-hover"
             >
               Voir toutes nos marques <ArrowRight className="size-4" aria-hidden="true" />
@@ -376,7 +377,7 @@ export function WordOptiqueHome() {
               patients des produits dont vous connaissez l'origine.
             </p>
             <Link
-              to="/contact"
+              href="/contact"
               className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent-on-primary transition-colors hover:text-accent-on-primary"
             >
               En savoir plus sur notre démarche qualité
@@ -617,66 +618,6 @@ export function WordOptiqueHome() {
         </div>
       </section>
     </main>
-  );
-}
-
-export function FaqAccordion() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape") {
-      setOpenIndex(null);
-    }
-  };
-
-  return (
-    <div className="mt-10 w-full" onKeyDown={handleKeyDown}>
-      {FAQ_ITEMS.map((item, index) => {
-        const isOpen = openIndex === index;
-        const buttonId = `faq-trigger-${index + 1}`;
-        const panelId = `faq-panel-${index + 1}`;
-
-        return (
-          <div
-            key={item.question}
-            className={`mb-2 rounded-[8px] border bg-white transition-colors ${
-              isOpen ? "border-[#0B3B6F]" : "border-[#E4E7EC]"
-            }`}
-          >
-            <h3 className="m-0">
-              <button
-                id={buttonId}
-                type="button"
-                aria-expanded={isOpen}
-                aria-controls={panelId}
-                onClick={() => setOpenIndex(isOpen ? null : index)}
-                className={`flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-5 text-left text-[16px] leading-6 font-semibold text-[#101828] ${
-                  isOpen ? "pb-0" : ""
-                }`}
-              >
-                <span>{item.question}</span>
-                <ChevronDown
-                  aria-hidden="true"
-                  className={`size-5 shrink-0 text-[#475467] transition-transform duration-200 ${
-                    isOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-            </h3>
-            {isOpen && (
-              <div
-                id={panelId}
-                role="region"
-                aria-labelledby={buttonId}
-                className="px-6 pt-4 pb-5 text-[15px] leading-[1.6] text-[#475467]"
-              >
-                {item.answer}
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
   );
 }
 

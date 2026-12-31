@@ -41,10 +41,11 @@ const VALID_CATEGORIES = new Set<CatalogProduct["category"]>([
 ]);
 
 export function getSanityConfig(): SanityConfig | null {
-  const projectId = import.meta.env.VITE_SANITY_PROJECT_ID?.trim() || DEFAULT_SANITY_PROJECT_ID;
+  const projectId =
+    process.env["NEXT_PUBLIC_SANITY_PROJECT_ID"]?.trim() || DEFAULT_SANITY_PROJECT_ID;
   if (!projectId) return null;
 
-  const dataset = import.meta.env.VITE_SANITY_DATASET?.trim() || DEFAULT_SANITY_DATASET;
+  const dataset = process.env["NEXT_PUBLIC_SANITY_DATASET"]?.trim() || DEFAULT_SANITY_DATASET;
   return { projectId, dataset };
 }
 
@@ -139,6 +140,13 @@ export const SANITY_CATALOG_QUERY = `*[_type == "catalogProduct" && coalesce(pub
   sortOrder
 }`;
 
+type NextFetchInit = RequestInit & {
+  next?: {
+    revalidate?: number | false;
+    tags?: string[];
+  };
+};
+
 export async function fetchCatalogProducts(
   config: SanityConfig | null = getSanityConfig(),
   fetcher: typeof fetch = fetch,
@@ -150,9 +158,11 @@ export async function fetchCatalogProducts(
   const endpoint = `https://${encodeURIComponent(config.projectId)}.apicdn.sanity.io/v${SANITY_API_VERSION}/data/query/${encodeURIComponent(config.dataset)}?query=${encodeURIComponent(SANITY_CATALOG_QUERY)}`;
 
   try {
-    const response = await fetcher(endpoint, {
+    const requestInit: NextFetchInit = {
       headers: { Accept: "application/json" },
-    });
+      next: { revalidate: 60, tags: ["catalog"] },
+    };
+    const response = await fetcher(endpoint, requestInit);
 
     if (!response.ok) {
       return { products: CATALOG_PRODUCTS, source: "fallback" };

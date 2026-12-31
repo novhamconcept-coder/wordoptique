@@ -1,7 +1,8 @@
-import { useState, type KeyboardEvent } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Box, ChevronDown, MapPin, Phone, ShieldCheck, Users } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight, Box, MapPin, Phone, ShieldCheck, Users } from "lucide-react";
 
+import { FaqAccordion } from "@/components/faq-accordion";
 import { WhatsAppButton, WhatsAppMicroCopy } from "@/components/site-shell";
 import { CASABLANCA_WHATSAPP_HREF } from "@/lib/city-pages";
 
@@ -9,6 +10,22 @@ const pageTitle =
   "Grossiste en lentilles de contact à Casablanca pour opticiens et optométristes | WordOptique";
 const pageDescription =
   "WordOptique approvisionne les professionnels de la santé visuelle de Casablanca (Maârif, Gauthier, Centre-ville, Derb Ghallef, Hay Hassani) en marques officielles (Alcon, CooperVision, Bausch + Lomb).";
+
+export const metadata: Metadata = {
+  title: pageTitle,
+  description: pageDescription,
+  openGraph: {
+    title: pageTitle,
+    description: pageDescription,
+    type: "website",
+    locale: "fr_FR",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: pageTitle,
+    description: pageDescription,
+  },
+};
 
 const casablancaCards = [
   {
@@ -41,22 +58,7 @@ const casablancaFaqItems = [
   },
 ] as const;
 
-export const Route = createFileRoute("/fournisseur-lentilles-casablanca")({
-  head: () => ({
-    meta: [
-      { title: pageTitle },
-      { name: "description", content: pageDescription },
-      { property: "og:title", content: pageTitle },
-      { property: "og:description", content: pageDescription },
-      { property: "og:type", content: "website" },
-      { property: "og:locale", content: "fr_FR" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: CasablancaLandingPage,
-});
-
-export function CasablancaLandingPage() {
+export default function CasablancaLandingPage() {
   return (
     <main className="bg-background text-foreground">
       <section
@@ -227,7 +229,7 @@ export function CasablancaLandingPage() {
           >
             Questions fréquentes à Casablanca
           </h2>
-          <CasablancaFaqAccordion />
+          <FaqAccordion items={casablancaFaqItems} idPrefix="casablanca-faq" />
         </div>
       </section>
 
@@ -237,7 +239,7 @@ export function CasablancaLandingPage() {
       >
         <div className="mx-auto flex w-full max-w-[50rem] flex-col items-center justify-between gap-4 rounded-xl border border-[#E4E7EC] bg-white p-6 text-center sm:flex-row sm:text-left">
           <Link
-            to="/"
+            href="/"
             className="inline-flex items-center gap-2 text-sm font-semibold text-[#0B3B6F] transition-colors hover:text-[#00A99D]"
           >
             <span>Vous n'êtes pas à Casablanca ? Voir toutes nos villes desservies.</span>
@@ -245,7 +247,7 @@ export function CasablancaLandingPage() {
           </Link>
 
           <Link
-            to="/contact"
+            href="/contact"
             className="inline-flex items-center gap-2 text-sm font-semibold text-[#00A99D] transition-colors hover:text-[#0B3B6F]"
           >
             <span>Une question ? Appelez notre siège.</span>
@@ -254,65 +256,5 @@ export function CasablancaLandingPage() {
         </div>
       </section>
     </main>
-  );
-}
-
-function CasablancaFaqAccordion() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape") {
-      setOpenIndex(null);
-    }
-  };
-
-  return (
-    <div className="mt-10 w-full" onKeyDown={handleKeyDown}>
-      {casablancaFaqItems.map((item, index) => {
-        const isOpen = openIndex === index;
-        const buttonId = `casablanca-faq-trigger-${index + 1}`;
-        const panelId = `casablanca-faq-panel-${index + 1}`;
-
-        return (
-          <div
-            key={item.question}
-            className={`mb-2 rounded-[8px] border bg-white transition-colors ${
-              isOpen ? "border-[#0B3B6F]" : "border-[#E4E7EC]"
-            }`}
-          >
-            <h3 className="m-0">
-              <button
-                id={buttonId}
-                type="button"
-                aria-expanded={isOpen}
-                aria-controls={panelId}
-                onClick={() => setOpenIndex(isOpen ? null : index)}
-                className={`flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-5 text-left text-[16px] leading-6 font-semibold text-[#101828] ${
-                  isOpen ? "pb-0" : ""
-                }`}
-              >
-                <span>{item.question}</span>
-                <ChevronDown
-                  aria-hidden="true"
-                  className={`size-5 shrink-0 text-[#475467] transition-transform duration-200 ${
-                    isOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-            </h3>
-            {isOpen && (
-              <div
-                id={panelId}
-                role="region"
-                aria-labelledby={buttonId}
-                className="px-6 pt-4 pb-5 text-[15px] leading-[1.6] text-[#475467]"
-              >
-                {item.answer}
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
   );
 }

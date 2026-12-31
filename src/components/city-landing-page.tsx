@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import Link from "next/link";
 import { ArrowRight, MapPin, ShieldCheck, TrendingDown, Truck } from "lucide-react";
 
 import { BrandCard, CallButton, WhatsAppButton, WhatsAppMicroCopy } from "@/components/site-shell";
@@ -165,7 +165,7 @@ export function CityLandingPage({ data }: { data: CityPageData }) {
             {otherCities.map((cityPage) => (
               <Link
                 key={cityPage.slug}
-                to={cityPage.path}
+                href={cityPage.path}
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0B3B6F] hover:underline"
               >
                 <span>Opticiens à {cityPage.city}</span>
@@ -173,7 +173,7 @@ export function CityLandingPage({ data }: { data: CityPageData }) {
               </Link>
             ))}
             <Link
-              to="/contact"
+              href="/contact"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#00A99D] hover:underline"
             >
               <span>Contact</span>

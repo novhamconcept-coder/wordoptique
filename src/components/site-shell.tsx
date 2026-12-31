@@ -1,5 +1,7 @@
+"use client";
+
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import Link from "next/link";
 import { ChevronDown, Clock3, Mail, MapPin, Menu, MessageCircle, Phone, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -37,16 +39,10 @@ function SiteNavigationLink({
   onClick?: () => void;
   className: string;
 }) {
-  if (item.hash) {
-    return (
-      <Link to={item.to} hash={item.hash} onClick={onClick} className={className}>
-        {item.label}
-      </Link>
-    );
-  }
+  const href = item.hash ? `${item.to}#${item.hash}` : item.to;
 
   return (
-    <Link to={item.to} onClick={onClick} className={className}>
+    <Link href={href} {...(onClick ? { onClick } : {})} className={className}>
       {item.label}
     </Link>
   );
@@ -81,7 +77,11 @@ export function WhatsAppButton({
           {children}
         </a>
       ) : (
-        <Link to="/contact" aria-label={ariaLabel} onClick={onClick}>
+        <Link
+          href="/contact"
+          {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
+          {...(onClick ? { onClick } : {})}
+        >
           <MessageCircle aria-hidden="true" />
           {children}
         </Link>
@@ -123,7 +123,7 @@ export function CallButton({
           {children}
         </a>
       ) : (
-        <Link to="/contact">
+        <Link href="/contact">
           <Phone aria-hidden="true" />
           {children}
         </Link>
@@ -155,8 +155,7 @@ export function BrandCard({
 
   return (
     <Link
-      to="/catalogue-pro"
-      search={{ marque: brand.slug }}
+      href={`/catalogue-pro?marque=${encodeURIComponent(brand.slug)}`}
       data-reveal-item
       className={`group flex flex-col items-center justify-center rounded-[8px] border bg-white text-center shadow-xs transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg ${
         isExclusive
@@ -257,7 +256,7 @@ export function SiteHeader() {
       >
         <div className="mx-auto flex h-20 w-full max-w-[1200px] items-center justify-between px-6">
           <Link
-            to="/"
+            href="/"
             className="inline-flex shrink-0 items-center opacity-100 transition-opacity duration-200 hover:opacity-80 focus-visible:outline-none"
             aria-label="WordOptique, accueil"
           >
@@ -307,7 +306,7 @@ export function SiteHeader() {
                   {CITY_NAV_LINKS.map((cityLink) => (
                     <Link
                       key={cityLink.slug}
-                      to={cityLink.path}
+                      href={cityLink.path}
                       role="menuitem"
                       onClick={closeZones}
                       className="flex items-center justify-between rounded-[6px] px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-[#F2F4F7] hover:text-[#0B3B6F]"
@@ -383,7 +382,7 @@ export function SiteHeader() {
                 {CITY_NAV_LINKS.map((cityLink) => (
                   <Link
                     key={cityLink.slug}
-                    to={cityLink.path}
+                    href={cityLink.path}
                     onClick={closeMenu}
                     className="block rounded-md px-3 py-2.5 text-base font-medium text-foreground transition-colors hover:bg-[#F2F4F7] hover:text-[#0B3B6F]"
                   >
@@ -415,7 +414,7 @@ export function SiteFooter() {
       <div className="mx-auto grid w-full max-w-[75rem] gap-10 px-6 pt-16 pb-12 sm:grid-cols-2 lg:grid-cols-5">
         <div>
           <Link
-            to="/"
+            href="/"
             aria-label="WordOptique, accueil"
             className="inline-flex items-center opacity-100 transition-opacity duration-200 hover:opacity-80"
           >
@@ -452,7 +451,7 @@ export function SiteFooter() {
             {CITY_NAV_LINKS.map((cityLink) => (
               <li key={cityLink.slug}>
                 <Link
-                  to={cityLink.path}
+                  href={cityLink.path}
                   className="footer-link-underline text-sm leading-[1.6] text-footer-muted transition-colors hover:text-footer-foreground"
                 >
                   Lentilles à {cityLink.city}

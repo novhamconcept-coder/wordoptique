@@ -1,7 +1,8 @@
-import { useState, type KeyboardEvent } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ChevronDown, MapPin, Phone, Sun, TreePalm, Truck } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight, MapPin, Phone, Sun, TreePalm, Truck } from "lucide-react";
 
+import { FaqAccordion } from "@/components/faq-accordion";
 import { WhatsAppButton, WhatsAppMicroCopy } from "@/components/site-shell";
 import { AGADIR_WHATSAPP_HREF } from "@/lib/city-pages";
 
@@ -9,6 +10,22 @@ const pageTitle =
   "Grossiste en lentilles de contact à Agadir pour opticiens et optométristes | WordOptique";
 const pageDescription =
   "WordOptique approvisionne les professionnels de la santé visuelle d'Agadir et du Souss-Massa (Talborjt, Centre-ville, Hay Salam, Inezgane, Aït Melloul) en marques officielles (Alcon, CooperVision, Bausch + Lomb).";
+
+export const metadata: Metadata = {
+  title: pageTitle,
+  description: pageDescription,
+  openGraph: {
+    title: pageTitle,
+    description: pageDescription,
+    type: "website",
+    locale: "fr_FR",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: pageTitle,
+    description: pageDescription,
+  },
+};
 
 const agadirCards = [
   {
@@ -41,22 +58,7 @@ const agadirFaqItems = [
   },
 ] as const;
 
-export const Route = createFileRoute("/fournisseur-lentilles-agadir")({
-  head: () => ({
-    meta: [
-      { title: pageTitle },
-      { name: "description", content: pageDescription },
-      { property: "og:title", content: pageTitle },
-      { property: "og:description", content: pageDescription },
-      { property: "og:type", content: "website" },
-      { property: "og:locale", content: "fr_FR" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: AgadirLandingPage,
-});
-
-export function AgadirLandingPage() {
+export default function AgadirLandingPage() {
   return (
     <main className="bg-background text-foreground">
       <section
@@ -228,7 +230,7 @@ export function AgadirLandingPage() {
           >
             Questions fréquentes à Agadir
           </h2>
-          <AgadirFaqAccordion />
+          <FaqAccordion items={agadirFaqItems} idPrefix="agadir-faq" />
         </div>
       </section>
 
@@ -238,7 +240,7 @@ export function AgadirLandingPage() {
       >
         <div className="mx-auto flex w-full max-w-[50rem] items-center justify-center rounded-xl border border-[#E4E7EC] bg-white p-6 text-center">
           <Link
-            to="/"
+            href="/"
             className="inline-flex items-center gap-2 text-sm font-semibold text-[#0B3B6F] transition-colors hover:text-[#00A99D]"
           >
             <span>Vous n'êtes pas à Agadir ? Voir toutes nos villes desservies.</span>
@@ -247,65 +249,5 @@ export function AgadirLandingPage() {
         </div>
       </section>
     </main>
-  );
-}
-
-function AgadirFaqAccordion() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape") {
-      setOpenIndex(null);
-    }
-  };
-
-  return (
-    <div className="mt-10 w-full" onKeyDown={handleKeyDown}>
-      {agadirFaqItems.map((item, index) => {
-        const isOpen = openIndex === index;
-        const buttonId = `agadir-faq-trigger-${index + 1}`;
-        const panelId = `agadir-faq-panel-${index + 1}`;
-
-        return (
-          <div
-            key={item.question}
-            className={`mb-2 rounded-[8px] border bg-white transition-colors ${
-              isOpen ? "border-[#0B3B6F]" : "border-[#E4E7EC]"
-            }`}
-          >
-            <h3 className="m-0">
-              <button
-                id={buttonId}
-                type="button"
-                aria-expanded={isOpen}
-                aria-controls={panelId}
-                onClick={() => setOpenIndex(isOpen ? null : index)}
-                className={`flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-5 text-left text-[16px] leading-6 font-semibold text-[#101828] ${
-                  isOpen ? "pb-0" : ""
-                }`}
-              >
-                <span>{item.question}</span>
-                <ChevronDown
-                  aria-hidden="true"
-                  className={`size-5 shrink-0 text-[#475467] transition-transform duration-200 ${
-                    isOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-            </h3>
-            {isOpen && (
-              <div
-                id={panelId}
-                role="region"
-                aria-labelledby={buttonId}
-                className="px-6 pt-4 pb-5 text-[15px] leading-[1.6] text-[#475467]"
-              >
-                {item.answer}
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
   );
 }

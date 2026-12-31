@@ -370,21 +370,128 @@ export function HomeLandingClient() {
         });
       }
 
-      // 4. How to Order staggered cascade
+      // 4. How to Order — GSAP Sequenced Pipeline Flow (Node 1 -> Line -> Node 2 -> Line -> Node 3)
       if (stepsRef.current) {
-        gsap.from(stepsRef.current.querySelectorAll("[data-step-item]"), {
-          y: 48,
-          opacity: 0,
-          duration: 1.05,
-          stagger: 0.15,
-          ease: "power3.out",
-          clearProps: "transform",
+        const stepNodes = stepsRef.current.querySelectorAll<HTMLElement>("[data-flow-node]");
+        const stepCards = stepsRef.current.querySelectorAll<HTMLElement>("[data-step-item]");
+        const flowSeg1 = stepsRef.current.querySelector<HTMLElement>("[data-flow-seg='1']");
+        const flowSeg2 = stepsRef.current.querySelector<HTMLElement>("[data-flow-seg='2']");
+        const flowMobileRail = stepsRef.current.querySelector<HTMLElement>("[data-flow-mobile]");
+        const flowPulse = stepsRef.current.querySelector<HTMLElement>("[data-flow-pulse]");
+
+        const flowTl = gsap.timeline({
           scrollTrigger: {
             trigger: stepsRef.current,
-            start: "top 85%",
+            start: "top 80%",
             once: true,
           },
         });
+
+        if (flowMobileRail) {
+          flowTl.fromTo(
+            flowMobileRail,
+            { scaleY: 0 },
+            { scaleY: 1, duration: 1.4, ease: "power3.inOut", transformOrigin: "top center" },
+            0,
+          );
+        }
+
+        if (stepNodes[0]) {
+          flowTl.from(
+            stepNodes[0],
+            {
+              scale: 0.65,
+              opacity: 0,
+              duration: 0.45,
+              ease: "power3.out",
+              clearProps: "transform",
+            },
+            0,
+          );
+        }
+        if (stepCards[0]) {
+          flowTl.from(
+            stepCards[0],
+            { y: 36, opacity: 0, duration: 0.7, ease: "power3.out", clearProps: "transform" },
+            0.05,
+          );
+        }
+
+        if (flowSeg1) {
+          flowTl.fromTo(
+            flowSeg1,
+            { scaleX: 0 },
+            { scaleX: 1, duration: 0.55, ease: "power3.inOut", transformOrigin: "left center" },
+            0.35,
+          );
+        }
+
+        if (stepNodes[1]) {
+          flowTl.from(
+            stepNodes[1],
+            {
+              scale: 0.65,
+              opacity: 0,
+              duration: 0.45,
+              ease: "power3.out",
+              clearProps: "transform",
+            },
+            0.7,
+          );
+        }
+        if (stepCards[1]) {
+          flowTl.from(
+            stepCards[1],
+            { y: 36, opacity: 0, duration: 0.7, ease: "power3.out", clearProps: "transform" },
+            0.75,
+          );
+        }
+
+        if (flowSeg2) {
+          flowTl.fromTo(
+            flowSeg2,
+            { scaleX: 0 },
+            { scaleX: 1, duration: 0.55, ease: "power3.inOut", transformOrigin: "left center" },
+            1.05,
+          );
+        }
+
+        if (stepNodes[2]) {
+          flowTl.from(
+            stepNodes[2],
+            {
+              scale: 0.65,
+              opacity: 0,
+              duration: 0.45,
+              ease: "power3.out",
+              clearProps: "transform",
+            },
+            1.4,
+          );
+        }
+        if (stepCards[2]) {
+          flowTl.from(
+            stepCards[2],
+            { y: 36, opacity: 0, duration: 0.7, ease: "power3.out", clearProps: "transform" },
+            1.45,
+          );
+        }
+
+        if (flowPulse) {
+          flowTl.fromTo(
+            flowPulse,
+            { left: "0%", opacity: 0 },
+            {
+              left: "100%",
+              opacity: 1,
+              duration: 2.2,
+              ease: "power2.inOut",
+              repeat: -1,
+              repeatDelay: 1.1,
+            },
+            1.8,
+          );
+        }
       }
 
       // 5. FAQ reveal
@@ -1094,7 +1201,7 @@ export function HomeLandingClient() {
           </div>
         </section>
 
-        {/* 4. HOW TO ORDER — STAGGERED CASCADE */}
+        {/* 4. HOW TO ORDER — GSAP SEQUENCED B2B ORDER FLOW */}
         <section
           ref={stepsRef}
           id="etapes"
@@ -1104,7 +1211,7 @@ export function HomeLandingClient() {
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-[38rem]">
               <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#10B981]">
-                PROCESSUS DE COMMANDE
+                PARCOURS DE COMMANDE B2B
               </p>
               <h2
                 id="steps-title"
@@ -1114,48 +1221,201 @@ export function HomeLandingClient() {
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#64748B]">
-              <Clock className="size-4 text-[#10B981]" strokeWidth={1.75} aria-hidden="true" />
+            <div className="inline-flex items-center gap-2.5 self-start rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-[#264065] lg:self-auto">
+              <Clock className="size-3.5 text-[#10B981]" strokeWidth={1.75} aria-hidden="true" />
               <span>Interlocuteur dédié : Imad · Lun–Ven, 9h–18h</span>
             </div>
           </div>
 
-          <ol className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3 lg:gap-10">
-            {ORDER_STEPS.map((step) => {
-              const Icon = step.icon;
-              return (
-                <li
-                  key={step.index}
-                  data-step-item
-                  className="flex flex-col justify-between border-t border-slate-200 pt-7"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="font-display text-[40px] leading-none font-bold tracking-[-0.04em] text-[#A9D6CD]">
-                        {step.index}
-                      </span>
-                      <div className="inline-flex size-10 items-center justify-center rounded-full bg-[#E6F4F1] text-[#264065]">
-                        <Icon className="size-4" strokeWidth={1.5} aria-hidden="true" />
-                      </div>
-                    </div>
+          {/* Connected Visual Pipeline */}
+          <div className="relative mt-14">
+            {/* Desktop horizontal flow conduit rail (Node 1 -> Node 2 -> Node 3) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-[22px] right-[16.66%] left-[16.66%] hidden h-[2px] md:block"
+            >
+              {/* Subtle base track */}
+              <div className="absolute inset-0 bg-slate-200" />
+              {/* Segment 1 -> 2 animated fill */}
+              <div
+                data-flow-seg="1"
+                className="absolute top-0 bottom-0 left-0 w-1/2 origin-left bg-gradient-to-r from-[#264065] to-[#10B981] will-change-transform"
+              />
+              {/* Segment 2 -> 3 animated fill */}
+              <div
+                data-flow-seg="2"
+                className="absolute top-0 right-0 bottom-0 w-1/2 origin-left bg-gradient-to-r from-[#10B981] to-[#10B981] will-change-transform"
+              />
+              {/* Continuous traveling flow packet glow */}
+              <span
+                data-flow-pulse
+                className="absolute top-1/2 -ml-3 h-2 w-6 -translate-y-1/2 rounded-full bg-[#10B981] shadow-[0_0_12px_rgba(16,185,129,0.85)] will-change-transform"
+              />
+            </div>
 
-                    <h3 className="font-display mt-6 text-[20px] leading-snug font-bold tracking-[-0.02em] text-[#264065]">
-                      {step.title}
-                    </h3>
-                    <p className="mt-2.5 text-[15px] leading-[1.7] text-[#64748B]">
-                      {step.description}
+            {/* Mobile vertical flow conduit rail */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-6 bottom-6 left-[21px] w-[2px] bg-slate-200 md:hidden"
+            >
+              <div
+                data-flow-mobile
+                className="h-full w-full origin-top bg-gradient-to-b from-[#264065] via-[#10B981] to-[#10B981] will-change-transform"
+              />
+            </div>
+
+            <ol className="relative z-10 grid grid-cols-1 gap-7 md:grid-cols-3 md:gap-6">
+              {/* FLOW STAGE 1: WhatsApp Request */}
+              <li
+                data-step-item
+                className="relative flex items-start gap-4 md:flex-col md:items-stretch md:gap-5"
+              >
+                <div className="flex shrink-0 items-center justify-center md:justify-center">
+                  <div
+                    data-flow-node
+                    className="relative z-10 flex size-11 items-center justify-center rounded-full border-4 border-[#FAF9F6] bg-[#264065] text-white shadow-xs"
+                  >
+                    <MessageCircle className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                  </div>
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 transition-all duration-300 hover:border-[#10B981]">
+                  {/* Tangible WhatsApp Message Preview */}
+                  <div className="rounded-xl border border-[#CBE7E0] bg-[#F4FAF8] p-3.5">
+                    <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
+                      <span className="inline-flex items-center gap-1.5 text-[#10B981]">
+                        <span className="size-1.5 rounded-full bg-[#10B981]" />
+                        Message Pro
+                      </span>
+                      <span className="font-mono">01 / DÉPART</span>
+                    </div>
+                    <p className="mt-2 rounded-lg rounded-tl-xs bg-white px-3 py-2 text-xs leading-[1.5] text-[#264065] ring-1 ring-slate-200/80">
+                      « Bonjour, opticien à Rabat. Je souhaite le catalogue Energy Lens &amp; Aqua
+                      Light HM. »
+                    </p>
+                    <p className="mt-1.5 text-right font-mono text-[10px] text-[#10B981]">
+                      ✓✓ Envoyé sur WhatsApp
                     </p>
                   </div>
 
-                  <p className="mt-5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#10B981]">
-                    {step.meta}
-                  </p>
-                </li>
-              );
-            })}
-          </ol>
+                  <div className="mt-4">
+                    <h3 className="font-display text-[19px] leading-snug font-bold tracking-[-0.02em] text-[#264065]">
+                      {ORDER_STEPS[0].title}
+                    </h3>
+                    <p className="mt-1.5 text-[14px] leading-[1.6] text-[#64748B]">
+                      {ORDER_STEPS[0].description}
+                    </p>
+                  </div>
+                </div>
+              </li>
 
-          <div className="mt-10 flex flex-wrap items-center gap-4">
+              {/* FLOW STAGE 2: Pro Catalog & Tiered Pricing */}
+              <li
+                data-step-item
+                className="relative flex items-start gap-4 md:flex-col md:items-stretch md:gap-5"
+              >
+                <div className="flex shrink-0 items-center justify-center md:justify-center">
+                  <div
+                    data-flow-node
+                    className="relative z-10 flex size-11 items-center justify-center rounded-full border-4 border-[#FAF9F6] bg-[#264065] text-white shadow-xs"
+                  >
+                    <Layers className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                  </div>
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 transition-all duration-300 hover:border-[#10B981]">
+                  {/* Tangible Pro Catalog & Tariff Sheet Preview */}
+                  <div className="rounded-xl border border-slate-200/90 bg-[#FAF9F6] p-3.5">
+                    <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
+                      <span className="text-[#264065]">Grille Tarifaire B2B</span>
+                      <span className="font-mono text-[#10B981]">02 / DEVIS</span>
+                    </div>
+                    <div className="mt-2 space-y-1.5">
+                      <div className="flex items-center justify-between rounded-md bg-white px-2.5 py-1.5 text-xs ring-1 ring-slate-200/80">
+                        <span className="font-semibold text-[#264065]">Energy Lens · 31+ réf.</span>
+                        <span className="font-mono text-[10px] font-semibold text-[#10B981]">
+                          Palier 10+
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between rounded-md bg-white px-2.5 py-1.5 text-xs ring-1 ring-slate-200/80">
+                        <span className="font-semibold text-[#264065]">Aqua Light HM &amp; GP</span>
+                        <span className="font-mono text-[10px] font-semibold text-[#264065]">
+                          En stock
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-4">
+                    <h3 className="font-display text-[19px] leading-snug font-bold tracking-[-0.02em] text-[#264065]">
+                      {ORDER_STEPS[1].title}
+                    </h3>
+                    <p className="mt-1.5 text-[14px] leading-[1.6] text-[#64748B]">
+                      {ORDER_STEPS[1].description}
+                    </p>
+                  </div>
+                </div>
+              </li>
+
+              {/* FLOW STAGE 3: Packed & Dispatched from Fès */}
+              <li
+                data-step-item
+                className="relative flex items-start gap-4 md:flex-col md:items-stretch md:gap-5"
+              >
+                <div className="flex shrink-0 items-center justify-center md:justify-center">
+                  <div
+                    data-flow-node
+                    className="relative z-10 flex size-11 items-center justify-center rounded-full border-4 border-[#FAF9F6] bg-[#10B981] text-white shadow-xs"
+                  >
+                    <Truck className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                  </div>
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between rounded-2xl border border-[#264065] bg-[#264065] p-5 text-white transition-all duration-300 hover:border-[#10B981]">
+                  {/* Tangible Dispatch Route Ticket Preview */}
+                  <div className="rounded-xl border border-white/15 bg-white/10 p-3.5">
+                    <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.08em] text-[#A9D6CD]">
+                      <span>Expédition Directe</span>
+                      <span className="font-mono">03 / LIVRAISON</span>
+                    </div>
+                    <div className="mt-2.5 flex items-center justify-between gap-2 text-xs font-bold text-white">
+                      <span className="rounded-md bg-white/15 px-2 py-1 font-mono text-[11px]">
+                        FÈS
+                      </span>
+                      <span className="flex-1 border-t border-dashed border-[#A9D6CD]/70" />
+                      <ArrowRight
+                        className="size-3.5 shrink-0 text-[#10B981]"
+                        strokeWidth={2.25}
+                        aria-hidden="true"
+                      />
+                      <span className="rounded-md bg-[#10B981] px-2 py-1 font-mono text-[11px] text-white">
+                        MAGASIN
+                      </span>
+                    </div>
+                    <p className="mt-2 flex items-center gap-1.5 font-mono text-[10px] text-[#A9D6CD]">
+                      <Check
+                        className="size-3 text-[#10B981]"
+                        strokeWidth={2.5}
+                        aria-hidden="true"
+                      />
+                      Lot &amp; marquage CE vérifiés · 24–48h
+                    </p>
+                  </div>
+
+                  <div className="mt-4">
+                    <h3 className="font-display text-[19px] leading-snug font-bold tracking-[-0.02em] text-white">
+                      {ORDER_STEPS[2].title}
+                    </h3>
+                    <p className="mt-1.5 text-[14px] leading-[1.6] text-slate-200">
+                      {ORDER_STEPS[2].description}
+                    </p>
+                  </div>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
             <a
               href={WHATSAPP_LINKS.howToOrder}
               target="_blank"
@@ -1163,7 +1423,7 @@ export function HomeLandingClient() {
               className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#10B981] px-7 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#059669]"
             >
               <MessageCircle className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>Passer une commande sur WhatsApp</span>
+              <span>Démarrer ma commande sur WhatsApp</span>
             </a>
             <a
               href={CONTACT_PHONE_HREF}

@@ -275,7 +275,7 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     );
     expect(screen.getByText("Energy Lens")).toBeInTheDocument();
     expect(screen.getByText("Energy Lens Color")).toBeInTheDocument();
-    expect(screen.getByText("Aqua Light HM & GP")).toBeInTheDocument();
+    expect(screen.getAllByText("Aqua Light HM & GP").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("Celestine")).toBeInTheDocument();
     expect(screen.getByText("Oté")).toBeInTheDocument();
     expect(screen.getByText("Aveo")).toBeInTheDocument();
@@ -302,8 +302,12 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(qualityImg).toHaveAttribute("loading", "lazy");
     expect(qualityImg.className).toContain("object-contain");
 
-    // Staggered How to Order steps
+    // GSAP Order Pipeline Flow
     expect(container.querySelectorAll("[data-step-item]").length).toBe(3);
+    expect(container.querySelectorAll("[data-flow-node]").length).toBe(3);
+    expect(container.querySelector('[data-flow-seg="1"]')).not.toBeNull();
+    expect(container.querySelector('[data-flow-seg="2"]')).not.toBeNull();
+    expect(container.querySelector("[data-flow-pulse]")).not.toBeNull();
 
     // GSAP Mobile Sticky Bottom CTA bar with glassmorphism & emerald CTA
     const stickyRegion = container.querySelector('[role="region"][aria-label="Actions rapides"]');

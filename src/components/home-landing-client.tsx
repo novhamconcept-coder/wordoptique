@@ -7,8 +7,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ArrowRight,
   ArrowUpRight,
-  Check,
   Clock,
+  Eye,
   Layers,
   MapPin,
   MessageCircle,
@@ -30,11 +30,44 @@ import {
 } from "@/lib/contact-links";
 import { EXCLUSIVE_BRANDS, PARTNER_BRANDS } from "@/lib/wordoptique-content";
 
-const HERO_MEDICAL_SUPPLIES_IMAGE = "/hero-distribution.png";
+const HERO_OPTICAL_PORTRAIT = "/hero-optical-portrait.png";
 const QUALITY_TRACEABILITY_IMAGE = "/produit.png";
 const FOUNDER_PORTRAIT_IMAGE = "/imad.png";
 const HERO_WHATSAPP_URL =
   "https://wa.me/212679613653?text=Bonjour,%20je%20suis%20professionnel%20de%20l'optique.%20Je%20souhaite%20recevoir%20le%20catalogue%20et%20les%20tarifs.";
+
+const HERO_STATS = [
+  { icon: Eye, target: "20", suffix: "+", labelLine1: "Ans", labelLine2: "d'Expertise" },
+  {
+    icon: PackageCheck,
+    target: "31",
+    suffix: "+",
+    labelLine1: "Références",
+    labelLine2: "en Stock",
+  },
+  {
+    icon: ShieldCheck,
+    target: "100",
+    suffix: "%",
+    labelLine1: "Traçabilité",
+    labelLine2: "Dispositifs CE",
+  },
+] as const;
+
+const HERO_TESTIMONIALS = [
+  {
+    quote:
+      "J'ai réduit mon stock dormant de 30% en commandant en flux tendu. La livraison depuis Fès est fiable, c'est ce qui compte.",
+    author: "Karim B.",
+    role: "Opticien · Rabat",
+  },
+  {
+    quote:
+      "Stock réel, numéros de lot vérifiés et réassort 24–48h sur nos gammes Energy Lens et Aqua Light. Un vrai partenaire B2B.",
+    author: "Nadia M.",
+    role: "Optométriste · Casablanca",
+  },
+] as const;
 
 const ORDER_STEPS = [
   {
@@ -104,12 +137,10 @@ const BRAND_WORDMARK_STYLES: Record<string, string> = {
 export function HomeLandingClient() {
   const rootRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
-  const heroParallaxRef = useRef<HTMLDivElement>(null);
-  const statsRef = useRef<HTMLElement>(null);
+  const heroWatermarkRef = useRef<SVGSVGElement>(null);
   const bentoRef = useRef<HTMLElement>(null);
   const brandsRef = useRef<HTMLElement>(null);
   const stepsRef = useRef<HTMLElement>(null);
-  const trustRef = useRef<HTMLElement>(null);
   const faqRef = useRef<HTMLElement>(null);
   const stickyBarRef = useRef<HTMLDivElement>(null);
 
@@ -121,7 +152,7 @@ export function HomeLandingClient() {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const ctx = gsap.context(() => {
-      // Sticky bottom CTA bar (mobile): hidden while in Hero, slides in after scrolling past Hero
+      // Mobile sticky bottom CTA: hidden while in Hero, slides up cleanly after scrolling past Hero
       if (stickyBarRef.current && heroRef.current) {
         if (prefersReducedMotion) {
           gsap.set(stickyBarRef.current, { yPercent: 0, autoAlpha: 1 });
@@ -169,23 +200,51 @@ export function HomeLandingClient() {
         });
       }
 
+      // Hero supporting elements (subtitle, CTAs, stat card)
       const heroFades = gsap.utils.toArray<HTMLElement>("[data-hero-fade]");
       if (heroFades.length > 0) {
         gsap.from(heroFades, {
-          y: 28,
+          y: 26,
           opacity: 0,
           duration: 0.95,
           stagger: 0.1,
-          delay: 0.22,
+          delay: 0.2,
           ease: "power3.out",
           clearProps: "transform",
         });
       }
 
-      // 2. Hero subtle optical background parallax
-      if (heroParallaxRef.current && heroRef.current) {
-        gsap.to(heroParallaxRef.current, {
-          yPercent: -20,
+      // Portrait gentle rise
+      const portraitNode = rootRef.current?.querySelector<HTMLElement>("[data-hero-portrait]");
+      if (portraitNode) {
+        gsap.from(portraitNode, {
+          y: 34,
+          opacity: 0,
+          duration: 1.2,
+          delay: 0.18,
+          ease: "power3.out",
+          clearProps: "transform",
+        });
+      }
+
+      // Floating glass testimonial cards staggered reveal
+      const quoteCards = gsap.utils.toArray<HTMLElement>("[data-hero-quote]");
+      if (quoteCards.length > 0) {
+        gsap.from(quoteCards, {
+          y: 32,
+          opacity: 0,
+          duration: 1,
+          stagger: 0.18,
+          delay: 0.42,
+          ease: "power3.out",
+          clearProps: "transform",
+        });
+      }
+
+      // Subtle parallax on right mint-teal watermark SVG
+      if (heroWatermarkRef.current && heroRef.current) {
+        gsap.to(heroWatermarkRef.current, {
+          yPercent: -18,
           ease: "none",
           scrollTrigger: {
             trigger: heroRef.current,
@@ -196,50 +255,29 @@ export function HomeLandingClient() {
         });
       }
 
-      // 3. Animated Stats Counters on scroll
-      if (statsRef.current) {
-        const counterNodes = statsRef.current.querySelectorAll<HTMLElement>("[data-counter]");
-        counterNodes.forEach((node) => {
-          const target = Number(node.dataset["counter"] ?? "0");
-          if (!Number.isFinite(target)) return;
-          const counterState = { value: 0 };
-
-          gsap.fromTo(
-            counterState,
-            { value: 0 },
-            {
-              value: target,
-              duration: 1.8,
-              ease: "expo.out",
-              snap: { value: 1 },
-              scrollTrigger: {
-                trigger: statsRef.current,
-                start: "top 88%",
-                once: true,
-              },
-              onUpdate: () => {
-                node.textContent = String(Math.round(counterState.value));
-              },
+      // Hero 3-stat card GSAP counters (0 -> 20, 31, 100)
+      const heroCounters = heroRef.current?.querySelectorAll<HTMLElement>("[data-counter]");
+      heroCounters?.forEach((node) => {
+        const target = Number(node.dataset["counter"] ?? "0");
+        if (!Number.isFinite(target)) return;
+        const state = { value: 0 };
+        gsap.fromTo(
+          state,
+          { value: 0 },
+          {
+            value: target,
+            duration: 1.6,
+            delay: 0.35,
+            ease: "expo.out",
+            snap: { value: 1 },
+            onUpdate: () => {
+              node.textContent = String(Math.round(state.value));
             },
-          );
-        });
-
-        gsap.from(statsRef.current.querySelectorAll("[data-stat-cell]"), {
-          y: 28,
-          opacity: 0,
-          duration: 0.9,
-          stagger: 0.1,
-          ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: statsRef.current,
-            start: "top 88%",
-            once: true,
           },
-        });
-      }
+        );
+      });
 
-      // 4. Bento Grid asymmetrical reveal + Box 3 animated 0 -> 20 counter
+      // 2. Bento Grid asymmetrical reveal + Box 3 animated 0 -> 20 counter
       if (bentoRef.current) {
         const bentoItems = bentoRef.current.querySelectorAll<HTMLElement>("[data-bento-item]");
         bentoItems.forEach((element, idx) => {
@@ -283,7 +321,7 @@ export function HomeLandingClient() {
         }
       }
 
-      // 5. Brand Showcase staggered reveal
+      // 3. Brand Showcase staggered reveal
       if (brandsRef.current) {
         gsap.from(brandsRef.current.querySelectorAll("[data-brand-cell]"), {
           y: 32,
@@ -300,7 +338,7 @@ export function HomeLandingClient() {
         });
       }
 
-      // 6. How to Order staggered cascade
+      // 4. How to Order staggered cascade
       if (stepsRef.current) {
         gsap.from(stepsRef.current.querySelectorAll("[data-step-item]"), {
           y: 50,
@@ -317,92 +355,74 @@ export function HomeLandingClient() {
         });
       }
 
-      // 7. Testimonial & FAQ reveals
-      [trustRef.current, faqRef.current].forEach((section) => {
-        if (!section) return;
-        gsap.from(section.querySelectorAll("[data-section-reveal]"), {
-          y: 48,
+      // 5. FAQ reveal
+      if (faqRef.current) {
+        gsap.from(faqRef.current.querySelectorAll("[data-section-reveal]"), {
+          y: 44,
           opacity: 0,
-          duration: 1.1,
-          stagger: 0.14,
+          duration: 1.05,
+          stagger: 0.12,
           ease: "power3.out",
           clearProps: "transform",
           scrollTrigger: {
-            trigger: section,
+            trigger: faqRef.current,
             start: "top 85%",
             once: true,
           },
         });
-      });
+      }
     }, rootRef);
 
     return () => ctx.revert();
   }, []);
 
   return (
-    <div ref={rootRef} className="bg-[#FAFAFA] text-[#0F172A]">
+    <div ref={rootRef} className="bg-[#FAF9F6] text-[#0F172A]">
       <main id="top" className="relative overflow-x-clip">
-        {/* 1. HERO SECTION */}
+        {/* 1. SPLIT-TONE EDITORIAL HERO (GLOWQUEEN-INSPIRED OPTICAL AESTHETIC) */}
         <section
           ref={heroRef}
           id="hero-section"
           aria-labelledby="hero-title"
-          className="relative overflow-hidden bg-[#FAFAFA]"
+          className="relative -mt-20 overflow-hidden bg-[#FAF9F6] pt-20"
         >
-          {/* Parallax Optical Refraction Backdrop */}
+          {/* Right-side full-bleed soft Mint-Teal panel extending behind header */}
           <div
-            ref={heroParallaxRef}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-0 will-change-transform"
+            className="pointer-events-none absolute top-0 right-0 hidden h-[82%] w-[34%] overflow-hidden bg-[#A9D6CD] lg:block xl:w-[35%]"
           >
-            <div className="bg-optical-grid absolute inset-0 opacity-80" />
-            <div className="absolute -top-32 right-[-10%] h-[560px] w-[560px] rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.09)_0%,rgba(15,23,42,0.03)_42%,transparent_72%)]" />
+            {/* Subtle giant optical iris / petal watermark with GSAP parallax */}
             <svg
-              viewBox="0 0 900 900"
+              ref={heroWatermarkRef}
+              viewBox="0 0 420 420"
               fill="none"
-              className="absolute -top-24 right-[-140px] h-[760px] w-[760px] text-[#0F172A]/[0.06]"
+              className="absolute top-12 -right-12 h-[380px] w-[380px] text-white/25 will-change-transform"
             >
-              <circle cx="450" cy="450" r="140" stroke="currentColor" strokeWidth="1" />
-              <circle
-                cx="450"
-                cy="450"
-                r="230"
-                stroke="currentColor"
-                strokeWidth="1"
-                strokeDasharray="4 6"
+              <path
+                d="M210 38C252 104 282 164 282 224C282 284 250 326 210 356C170 326 138 284 138 224C138 164 168 104 210 38Z"
+                fill="currentColor"
               />
-              <circle cx="450" cy="450" r="320" stroke="currentColor" strokeWidth="1" />
-              <circle
-                cx="450"
-                cy="450"
-                r="410"
-                stroke="currentColor"
-                strokeWidth="1"
-                strokeDasharray="2 8"
+              <path
+                d="M90 120C148 144 192 186 210 248C152 254 102 226 76 174C66 154 72 134 90 120Z"
+                fill="currentColor"
+                fillOpacity="0.65"
               />
-              <line x1="450" y1="20" x2="450" y2="880" stroke="currentColor" strokeWidth="1" />
-              <line x1="20" y1="450" x2="880" y2="450" stroke="currentColor" strokeWidth="1" />
+              <path
+                d="M330 120C272 144 228 186 210 248C268 254 318 226 344 174C354 154 348 134 330 120Z"
+                fill="currentColor"
+                fillOpacity="0.65"
+              />
+              <circle cx="210" cy="218" r="54" stroke="white" strokeOpacity="0.4" strokeWidth="2" />
             </svg>
           </div>
 
-          <div className="relative z-10 mx-auto grid w-full max-w-[1200px] items-center gap-12 px-6 pt-16 pb-20 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16 lg:pt-24 lg:pb-28">
-            <div className="max-w-[640px]">
-              {/* Precision Medical Eyebrow */}
-              <div
-                data-hero-fade
-                className="mb-8 inline-flex items-center gap-2.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-[13px] font-medium tracking-[0.01em] text-[#0F172A]"
-              >
-                <span className="relative flex size-2" aria-hidden="true">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-60" />
-                  <span className="relative inline-flex size-2 rounded-full bg-[#10B981]" />
-                </span>
-                <span>Stock réel à Fès · Expédition sous 24h au Maroc</span>
-              </div>
-
+          <div className="relative mx-auto w-full max-w-[1240px] px-6 pt-10 pb-14 lg:min-h-[700px] lg:pt-16 lg:pb-20 xl:min-h-[740px]">
+            {/* LEFT EDITORIAL COLUMN */}
+            <div className="relative z-20 max-w-[590px]">
               {/* Masked Line-by-Line GSAP Heading */}
               <h1
                 id="hero-title"
-                className="font-display text-[38px] leading-[1.06] font-bold tracking-[-0.03em] text-[#0F172A] sm:text-[48px] lg:text-[58px]"
+                className="font-display text-[36px] leading-[1.1] font-bold tracking-[-0.025em] text-[#264065] sm:text-[46px] lg:text-[54px]"
               >
                 <span className="block overflow-hidden pb-1">
                   <span data-hero-line className="block will-change-transform">
@@ -415,7 +435,7 @@ export function HomeLandingClient() {
                   </span>
                 </span>{" "}
                 <span className="block overflow-hidden pb-1">
-                  <span data-hero-line className="block text-[#64748B] will-change-transform">
+                  <span data-hero-line className="block will-change-transform">
                     au Maroc
                   </span>
                 </span>
@@ -423,355 +443,340 @@ export function HomeLandingClient() {
 
               <p
                 data-hero-fade
-                className="mt-7 max-w-[34rem] text-[18px] leading-[1.7] text-[#64748B]"
+                className="mt-6 max-w-[30rem] text-[17px] leading-[1.7] text-[#64748B]"
               >
                 Marques officielles, stock réel à Fès, traçabilité réglementaire.
               </p>
 
-              {/* Primary Emerald CTA + Secondary Call Action */}
-              <div data-hero-fade className="mt-10 flex flex-wrap items-start gap-3.5">
-                <div className="flex flex-col items-start">
-                  <a
-                    href={HERO_WHATSAPP_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-lg bg-[#10B981] px-7 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#059669]"
-                  >
-                    <MessageCircle
-                      className="size-[18px] shrink-0"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    <span>Recevoir le catalogue et les tarifs</span>
-                  </a>
-                  <p className="mt-2.5 max-w-[24rem] text-xs leading-5 text-[#64748B]">
-                    {WHATSAPP_MICRO_COPY}
-                  </p>
-                </div>
-
+              {/* Pill Primary CTA + Circular Secondary Icon Link */}
+              <div data-hero-fade className="mt-9 flex flex-wrap items-center gap-6">
                 <a
-                  href={CONTACT_PHONE_HREF}
-                  className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-6 text-[15px] font-semibold text-[#0F172A] transition-colors duration-200 hover:border-[#0F172A]"
+                  href={HERO_WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-[#264065] px-8 text-[15px] font-semibold text-white transition-all duration-300 hover:bg-[#10B981]"
                 >
-                  <Phone
-                    className="size-4 shrink-0 text-[#64748B]"
-                    strokeWidth={1.5}
+                  <MessageCircle
+                    className="size-4 shrink-0"
+                    strokeWidth={1.75}
                     aria-hidden="true"
                   />
-                  <span>{CONTACT_PHONE_DISPLAY}</span>
+                  <span>Recevoir le catalogue et les tarifs</span>
                 </a>
+
+                <Link
+                  href="/catalogue-pro"
+                  className="group inline-flex min-h-[52px] items-center gap-3.5 text-[15px] font-medium text-[#264065] transition-colors hover:text-[#10B981]"
+                >
+                  <span className="flex size-12 items-center justify-center rounded-full border border-slate-200/80 bg-white text-[#264065] shadow-[0_8px_24px_rgba(38,64,101,0.10)] transition-transform duration-300 group-hover:scale-105 group-hover:text-[#10B981]">
+                    <ArrowUpRight className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                  </span>
+                  <span>Voir le catalogue pro</span>
+                </Link>
               </div>
 
-              {/* Technical Spec Strip */}
-              <ul
+              <p data-hero-fade className="mt-3 text-xs text-[#64748B]">
+                {WHATSAPP_MICRO_COPY}
+              </p>
+
+              {/* Floating White 3-Stat Card (Matching Reference Bottom-Left Card) */}
+              <div
                 data-hero-fade
-                className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2.5 border-t border-slate-200 pt-6 text-[13px] font-medium text-[#64748B]"
+                className="mt-11 grid max-w-[530px] grid-cols-3 gap-3 rounded-[22px] border border-slate-200/70 bg-white px-4 py-6 shadow-[0_20px_50px_rgba(38,64,101,0.06)] sm:gap-6 sm:px-8 sm:py-7"
               >
-                <li className="flex items-center gap-2">
-                  <Check className="size-4 text-[#10B981]" strokeWidth={1.75} aria-hidden="true" />
-                  <span>Réservé aux opticiens &amp; optométristes</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="size-4 text-[#10B981]" strokeWidth={1.75} aria-hidden="true" />
-                  <span>Dispositifs médicaux CE tracés</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="size-4 text-[#10B981]" strokeWidth={1.75} aria-hidden="true" />
-                  <span>11 marques en distribution officielle</span>
-                </li>
-              </ul>
-            </div>
-
-            {/* Right Architectural Visual Frame */}
-            <div data-hero-fade className="relative">
-              <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-2">
-                <div className="relative overflow-hidden rounded-xl bg-slate-100">
-                  <img
-                    src={HERO_MEDICAL_SUPPLIES_IMAGE}
-                    alt="Stock de boîtes de lentilles de contact et blisters stériles WordOptique"
-                    loading="eager"
-                    decoding="async"
-                    className="h-[340px] w-full object-cover object-center transition-transform duration-700 ease-out hover:scale-[1.03] sm:h-[440px] lg:h-[520px]"
-                  />
-
-                  {/* Minimalist Precision Spec Bar inside frame */}
-                  <div className="absolute right-4 bottom-4 left-4 flex items-center justify-between gap-4 rounded-lg border border-white/25 bg-[#0F172A]/85 px-4 py-3 text-white backdrop-blur-md">
-                    <div className="min-w-0">
-                      <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#10B981]">
-                        DÉPÔT CENTRAL · FÈS
+                {HERO_STATS.map((stat) => {
+                  const Icon = stat.icon;
+                  return (
+                    <div key={stat.labelLine1} className="flex flex-col items-center text-center">
+                      <div className="flex size-13 items-center justify-center rounded-full bg-[#BFE3DC]/65 text-[#264065] sm:size-14">
+                        <Icon className="size-6" strokeWidth={1.5} aria-hidden="true" />
+                      </div>
+                      <p className="font-display mt-3.5 text-[26px] leading-none font-bold tracking-[-0.03em] text-[#264065] sm:text-[32px]">
+                        <span data-counter={stat.target}>{stat.target}</span>
+                        {stat.suffix}
                       </p>
-                      <p className="mt-0.5 truncate text-xs font-medium text-slate-200">
-                        Contrôle lot, péremption &amp; marquage CE à réception
+                      <p className="mt-2 text-xs leading-[1.4] text-[#64748B] sm:text-[13px]">
+                        {stat.labelLine1}
+                        <br />
+                        {stat.labelLine2}
                       </p>
                     </div>
-                    <Link
-                      href="/catalogue-pro"
-                      className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-md border border-white/15 bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/20"
-                    >
-                      <span>Catalogue</span>
-                      <ArrowUpRight className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
+                  );
+                })}
               </div>
             </div>
+
+            {/* CENTER-RIGHT STUDIO OPTICAL PORTRAIT (STRADDLING THE SEAM ON DESKTOP) */}
+            <div
+              data-hero-portrait
+              className="pointer-events-none relative mx-auto mt-10 flex max-w-[380px] justify-center select-none lg:absolute lg:right-[15%] lg:bottom-0 lg:z-10 lg:mt-0 lg:max-w-none xl:right-[17%]"
+            >
+              {/* Mobile mint backdrop behind portrait */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-4 top-8 bottom-0 rounded-t-[28px] bg-[#A9D6CD]/80 lg:hidden"
+              />
+              <img
+                src={HERO_OPTICAL_PORTRAIT}
+                alt="Portrait éditorial optique WordOptique — confort visuel et lentilles de contact"
+                loading="eager"
+                decoding="async"
+                className="relative z-10 h-auto w-[320px] object-contain object-bottom sm:w-[370px] lg:w-[445px] xl:w-[495px]"
+              />
+            </div>
+
+            {/* FLOATING TRANSLUCENT GLASS TESTIMONIAL CARDS (STAGGERED ON RIGHT) */}
+            <div className="relative z-20 mt-6 grid gap-4 sm:grid-cols-2 lg:pointer-events-none lg:static lg:mt-0 lg:block">
+              {/* Upper-right card over Mint-Teal */}
+              <article
+                data-hero-quote
+                className="pointer-events-auto rounded-2xl border border-white/70 bg-white/75 p-5 shadow-[0_14px_34px_rgba(38,64,101,0.08)] backdrop-blur-md lg:absolute lg:top-[31%] lg:right-6 lg:w-[265px] xl:w-[285px]"
+              >
+                <span
+                  aria-hidden="true"
+                  className="font-display block text-[26px] leading-none font-bold text-[#264065]"
+                >
+                  &ldquo;
+                </span>
+                <p className="mt-1.5 text-[13px] leading-[1.6] text-[#334155]">
+                  {HERO_TESTIMONIALS[0].quote}
+                </p>
+                <p className="mt-3 text-[13px] font-bold text-[#264065]">
+                  {HERO_TESTIMONIALS[0].author}
+                  <span className="font-normal text-[#64748B]"> · {HERO_TESTIMONIALS[0].role}</span>
+                </p>
+              </article>
+
+              {/* Lower-right card overlapping portrait shoulder */}
+              <article
+                data-hero-quote
+                className="pointer-events-auto rounded-2xl border border-white/75 bg-white/82 p-5 shadow-[0_14px_34px_rgba(38,64,101,0.08)] backdrop-blur-md lg:absolute lg:right-[11%] lg:bottom-8 lg:w-[270px] xl:right-[13%] xl:w-[295px]"
+              >
+                <span
+                  aria-hidden="true"
+                  className="font-display block text-[26px] leading-none font-bold text-[#264065]"
+                >
+                  &ldquo;
+                </span>
+                <p className="mt-1.5 text-[13px] leading-[1.6] text-[#334155]">
+                  {HERO_TESTIMONIALS[1].quote}
+                </p>
+                <p className="mt-3 text-[13px] font-bold text-[#264065]">
+                  {HERO_TESTIMONIALS[1].author}
+                  <span className="font-normal text-[#64748B]"> · {HERO_TESTIMONIALS[1].role}</span>
+                </p>
+              </article>
+            </div>
           </div>
         </section>
 
-        {/* 2. ANIMATED STATS BAR */}
-        <section
-          ref={statsRef}
-          aria-label="Chiffres clés WordOptique"
-          className="border-y border-slate-200 bg-white"
-        >
-          <div className="mx-auto grid w-full max-w-[1200px] grid-cols-2 divide-x divide-y divide-slate-200 md:grid-cols-4 md:divide-y-0">
-            <div data-stat-cell className="px-6 py-9 lg:px-8 lg:py-11">
-              <p className="font-display text-[36px] leading-none font-bold tracking-[-0.03em] text-[#0F172A] lg:text-[44px]">
-                <span data-counter="20">20</span>
-                <span className="text-[#10B981]">+</span>
-              </p>
-              <p className="mt-2.5 text-sm font-semibold text-[#0F172A]">Ans d&apos;expertise</p>
-              <p className="mt-1 text-xs leading-5 text-[#64748B]">
-                Direction opticien-optométriste
-              </p>
-            </div>
-
-            <div data-stat-cell className="px-6 py-9 lg:px-8 lg:py-11">
-              <p className="font-display text-[36px] leading-none font-bold tracking-[-0.03em] text-[#0F172A] lg:text-[44px]">
-                <span data-counter="31">31</span>
-                <span className="text-[#10B981]">+</span>
-              </p>
-              <p className="mt-2.5 text-sm font-semibold text-[#0F172A]">Références en stock</p>
-              <p className="mt-1 text-xs leading-5 text-[#64748B]">
-                Lentilles, entretien &amp; diagnostic
-              </p>
-            </div>
-
-            <div data-stat-cell className="px-6 py-9 lg:px-8 lg:py-11">
-              <p className="font-display text-[36px] leading-none font-bold tracking-[-0.03em] text-[#0F172A] lg:text-[44px]">
-                <span data-counter="24">24</span>–<span data-counter="48">48</span>
-                <span className="text-[#10B981]">h</span>
-              </p>
-              <p className="mt-2.5 text-sm font-semibold text-[#0F172A]">Livraison 24–48h</p>
-              <p className="mt-1 text-xs leading-5 text-[#64748B]">Expédition directe depuis Fès</p>
-            </div>
-
-            <div data-stat-cell className="px-6 py-9 lg:px-8 lg:py-11">
-              <p className="font-display text-[36px] leading-none font-bold tracking-[-0.03em] text-[#0F172A] lg:text-[44px]">
-                <span data-counter="100">100</span>
-                <span className="text-[#10B981]">%</span>
-              </p>
-              <p className="mt-2.5 text-sm font-semibold text-[#0F172A]">Traçabilité des lots</p>
-              <p className="mt-1 text-xs leading-5 text-[#64748B]">
-                Circuit officiel &amp; conformité CE
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* 3. FEATURES SECTION — ASYMMETRICAL BENTO GRID */}
+        {/* 2. FEATURES SECTION — ASYMMETRICAL BENTO GRID */}
         <section
           ref={bentoRef}
           aria-labelledby="bento-title"
-          className="mx-auto w-full max-w-[1200px] px-6 py-24 lg:py-32"
+          className="border-t border-slate-200/80 bg-[#FAFAFA]"
         >
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div className="max-w-[38rem]">
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#10B981]">
-                INFRASTRUCTURE B2B
-              </p>
-              <h2
-                id="bento-title"
-                className="font-display mt-3 text-[30px] leading-[1.12] font-bold tracking-[-0.025em] text-[#0F172A] lg:text-[42px]"
-              >
-                Conçu pour la précision quotidienne de votre magasin d&apos;optique.
-              </h2>
-            </div>
-            <p className="max-w-[24rem] text-[15px] leading-[1.65] text-[#64748B]">
-              Pas de précommande à l&apos;aveugle ni de circuit opaque. Chaque étape de notre
-              distribution est pensée pour sécuriser votre stock et vos marges.
-            </p>
-          </div>
-
-          <div className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-3 md:grid-rows-2">
-            {/* BENTO BOX 1 (col-span-2): Stock Réel à Fès */}
-            <article
-              data-bento-item
-              className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-8 transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-2 lg:p-10"
-            >
-              <div
-                aria-hidden="true"
-                className="bg-optical-grid pointer-events-none absolute top-0 right-0 h-56 w-72 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_75%)]"
-              />
-              <div className="relative z-10">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="inline-flex size-11 items-center justify-center rounded-xl border border-slate-200 bg-[#FAFAFA] text-[#0F172A]">
-                    <Warehouse className="size-5" strokeWidth={1.5} aria-hidden="true" />
-                  </div>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#FAFAFA] px-3.5 py-1.5 font-mono text-[11px] font-medium text-[#0F172A]">
-                    <span className="relative flex size-2" aria-hidden="true">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-70" />
-                      <span className="relative inline-flex size-2 rounded-full bg-[#10B981]" />
-                    </span>
-                    <MapPin
-                      className="size-3 text-[#64748B]"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    <span>LIVRAISON 24–48H</span>
-                  </span>
-                </div>
-
-                <h3 className="font-display mt-7 text-[24px] leading-tight font-bold tracking-[-0.02em] text-[#0F172A] lg:text-[28px]">
-                  Stock Réel à Fès
-                </h3>
-                <p className="mt-3 max-w-[36rem] text-[15px] leading-[1.7] text-[#64748B]">
-                  Notre dépôt central à Fès est approvisionné en continu par circuit officiel. Ce
-                  que vous commandez est disponible immédiatement sur étagère et livré en 24–48h
-                  partout au Maroc.
+          <div className="mx-auto w-full max-w-[1200px] px-6 py-24 lg:py-32">
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+              <div className="max-w-[38rem]">
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#10B981]">
+                  INFRASTRUCTURE B2B
                 </p>
-              </div>
-
-              {/* Dispatch Corridor Strip */}
-              <div className="relative z-10 mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-3">
-                {DISPATCH_CORRIDORS.map((corridor) => (
-                  <div key={corridor.city} className="bg-[#FAFAFA] px-4 py-3.5">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#64748B]">
-                      {corridor.role}
-                    </p>
-                    <p className="mt-1 text-sm font-semibold text-[#0F172A]">{corridor.city}</p>
-                    <p className="mt-0.5 text-xs font-semibold text-[#10B981]">{corridor.delay}</p>
-                  </div>
-                ))}
-              </div>
-            </article>
-
-            {/* BENTO BOX 2 (col-span-1): Traçabilité 100% — High-contrast Deep Navy */}
-            <article
-              id="qualite"
-              data-bento-item
-              className="scroll-mt-24 flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-800 bg-[#0F172A] p-8 text-white transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-1 lg:p-9"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-3">
-                  <div className="inline-flex size-11 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white">
-                    <ShieldCheck className="size-5" strokeWidth={1.5} aria-hidden="true" />
-                  </div>
-                  <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-slate-400">
-                    LOT · CE · EXP
-                  </span>
-                </div>
-
-                <h3 className="font-display mt-7 text-[22px] leading-tight font-bold tracking-[-0.02em] text-white lg:text-[24px]">
-                  Traçabilité 100%
-                </h3>
-                <p className="mt-3 text-[14px] leading-[1.7] text-slate-300">
-                  Dispositifs médicaux enregistrés et importés par circuit agréé. Chaque boîte est
-                  vérifiée à réception : numéro de lot, date de péremption et marquage CE.
-                </p>
-              </div>
-
-              <div className="mt-7 space-y-4">
-                <div className="overflow-hidden rounded-xl border border-white/10 bg-slate-900">
-                  <img
-                    src={QUALITY_TRACEABILITY_IMAGE}
-                    alt="Boîte Aqua Light HM avec numéro de lot, date de péremption et marquage CE vérifiés"
-                    loading="lazy"
-                    decoding="async"
-                    className="aspect-[16/10] w-full object-cover transition-transform duration-500 ease-out hover:scale-[1.03]"
-                  />
-                </div>
-                <Link
-                  href="/contact"
-                  className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-[#10B981]"
+                <h2
+                  id="bento-title"
+                  className="font-display mt-3 text-[30px] leading-[1.12] font-bold tracking-[-0.025em] text-[#0F172A] lg:text-[42px]"
                 >
-                  <span>Notre démarche qualité</span>
-                  <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                </Link>
+                  Conçu pour la précision quotidienne de votre magasin d&apos;optique.
+                </h2>
               </div>
-            </article>
+              <p className="max-w-[24rem] text-[15px] leading-[1.65] text-[#64748B]">
+                Pas de précommande à l&apos;aveugle ni de circuit opaque. Chaque étape de notre
+                distribution est pensée pour sécuriser votre stock et vos marges.
+              </p>
+            </div>
 
-            {/* BENTO BOX 3 (col-span-1): 20+ Ans d'Expertise (GSAP 0 -> 20 Counter) */}
-            <article
-              id="dirigeant"
-              data-bento-item
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-[#F1F5F9]/70 p-8 transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-1 lg:p-9"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-4">
-                  <p className="font-display text-[48px] leading-none font-bold tracking-[-0.04em] text-[#0F172A]">
-                    <span data-bento-counter="20">20</span>+
+            <div className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-3 md:grid-rows-2">
+              {/* BENTO BOX 1 (col-span-2): Stock Réel à Fès */}
+              <article
+                data-bento-item
+                className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-8 transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-2 lg:p-10"
+              >
+                <div
+                  aria-hidden="true"
+                  className="bg-optical-grid pointer-events-none absolute top-0 right-0 h-56 w-72 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_75%)]"
+                />
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="inline-flex size-11 items-center justify-center rounded-xl bg-[#E6F4F1] text-[#264065]">
+                      <Warehouse className="size-5" strokeWidth={1.5} aria-hidden="true" />
+                    </div>
+                    <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#FAF9F6] px-3.5 py-1.5 font-mono text-[11px] font-medium text-[#0F172A]">
+                      <span className="relative flex size-2" aria-hidden="true">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-70" />
+                        <span className="relative inline-flex size-2 rounded-full bg-[#10B981]" />
+                      </span>
+                      <MapPin
+                        className="size-3 text-[#64748B]"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                      <span>LIVRAISON 24–48H</span>
+                    </span>
+                  </div>
+
+                  <h3 className="font-display mt-7 text-[24px] leading-tight font-bold tracking-[-0.02em] text-[#0F172A] lg:text-[28px]">
+                    Stock Réel à Fès
+                  </h3>
+                  <p className="mt-3 max-w-[36rem] text-[15px] leading-[1.7] text-[#64748B]">
+                    Notre dépôt central à Fès est approvisionné en continu par circuit officiel. Ce
+                    que vous commandez est disponible immédiatement sur étagère et livré en 24–48h
+                    partout au Maroc.
                   </p>
-                  <img
-                    src={FOUNDER_PORTRAIT_IMAGE}
-                    alt="Imad Chenouni, Gérant de WordOptique"
-                    loading="lazy"
-                    decoding="async"
-                    className="size-14 shrink-0 rounded-full border border-slate-200 object-cover object-top"
-                  />
                 </div>
 
-                <h3 className="font-display mt-5 text-[22px] leading-snug font-bold tracking-[-0.02em] text-[#0F172A]">
-                  20+ Ans d&apos;Expertise
-                </h3>
-                <p className="mt-3 text-[14px] leading-[1.7] text-[#64748B]">
-                  Dirigé par Imad Chenouni, opticien-optométriste : une connaissance directe du
-                  terrain dédiée exclusivement aux opticiens et optométristes.
-                </p>
-              </div>
+                {/* Dispatch Corridor Strip */}
+                <div className="relative z-10 mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-3">
+                  {DISPATCH_CORRIDORS.map((corridor) => (
+                    <div key={corridor.city} className="bg-[#FAF9F6] px-4 py-3.5">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#64748B]">
+                        {corridor.role}
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-[#0F172A]">{corridor.city}</p>
+                      <p className="mt-0.5 text-xs font-semibold text-[#10B981]">
+                        {corridor.delay}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </article>
 
-              <p className="mt-6 border-t border-slate-200 pt-4 text-[13px] font-semibold text-[#0F172A]">
-                Imad Chenouni · Direction Opticien
-              </p>
-            </article>
+              {/* BENTO BOX 2 (col-span-1): Traçabilité 100% — Deep Navy */}
+              <article
+                id="qualite"
+                data-bento-item
+                className="scroll-mt-24 flex flex-col justify-between overflow-hidden rounded-2xl border border-[#264065] bg-[#264065] p-8 text-white transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-1 lg:p-9"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="inline-flex size-11 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[#A9D6CD]">
+                      <ShieldCheck className="size-5" strokeWidth={1.5} aria-hidden="true" />
+                    </div>
+                    <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#A9D6CD]">
+                      LOT · CE · EXP
+                    </span>
+                  </div>
 
-            {/* BENTO BOX 4 (col-span-2): Prix Dégressifs Transparents */}
-            <article
-              data-bento-item
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-8 transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-2 lg:p-10"
-            >
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="inline-flex size-11 items-center justify-center rounded-xl border border-slate-200 bg-[#FAFAFA] text-[#0F172A]">
-                    <TrendingDown className="size-5" strokeWidth={1.5} aria-hidden="true" />
+                  <h3 className="font-display mt-7 text-[22px] leading-tight font-bold tracking-[-0.02em] text-white lg:text-[24px]">
+                    Traçabilité 100%
+                  </h3>
+                  <p className="mt-3 text-[14px] leading-[1.7] text-slate-200">
+                    Dispositifs médicaux enregistrés et importés par circuit agréé. Chaque boîte est
+                    vérifiée à réception : numéro de lot, date de péremption et marquage CE.
+                  </p>
+                </div>
+
+                <div className="mt-7 space-y-4">
+                  <div className="overflow-hidden rounded-xl border border-white/15 bg-slate-900">
+                    <img
+                      src={QUALITY_TRACEABILITY_IMAGE}
+                      alt="Boîte Aqua Light HM avec numéro de lot, date de péremption et marquage CE vérifiés"
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-[16/10] w-full object-cover transition-transform duration-500 ease-out hover:scale-[1.03]"
+                    />
                   </div>
                   <Link
-                    href="/catalogue-pro"
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-200 bg-[#FAFAFA] px-4 text-xs font-semibold text-[#0F172A] transition-colors hover:border-[#0F172A]"
+                    href="/contact"
+                    className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#A9D6CD] transition-colors hover:text-white"
                   >
-                    <span>Explorer les 32 références</span>
-                    <ArrowUpRight className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                    <span>Notre démarche qualité</span>
+                    <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
                   </Link>
                 </div>
+              </article>
 
-                <h3 className="font-display mt-7 text-[24px] leading-tight font-bold tracking-[-0.02em] text-[#0F172A] lg:text-[28px]">
-                  Prix Dégressifs Transparents
-                </h3>
-                <p className="mt-3 max-w-[38rem] text-[15px] leading-[1.7] text-[#64748B]">
-                  Grille tarifaire B2B confidentielle pour préserver vos marges en magasin, avec
-                  remises par palier dès 10 boîtes et conditions dédiées aux volumes récurrents.
-                </p>
-              </div>
-
-              <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {PRICING_TIERS.map((item) => (
-                  <div
-                    key={item.tier}
-                    className="rounded-xl border border-slate-200/90 bg-white/90 p-4"
-                  >
-                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#10B981]">
-                      {item.tier}
+              {/* BENTO BOX 3 (col-span-1): 20+ Ans d'Expertise (GSAP 0 -> 20 Counter) */}
+              <article
+                id="dirigeant"
+                data-bento-item
+                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-[#EBF5F2]/80 p-8 transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-1 lg:p-9"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-4">
+                    <p className="font-display text-[48px] leading-none font-bold tracking-[-0.04em] text-[#264065]">
+                      <span data-bento-counter="20">20</span>+
                     </p>
-                    <p className="mt-1.5 text-sm font-bold text-[#0F172A]">{item.volume}</p>
-                    <p className="mt-1 text-xs leading-5 text-[#64748B]">{item.detail}</p>
+                    <img
+                      src={FOUNDER_PORTRAIT_IMAGE}
+                      alt="Imad Chenouni, Gérant de WordOptique"
+                      loading="lazy"
+                      decoding="async"
+                      className="size-14 shrink-0 rounded-full border-2 border-white object-cover object-top"
+                    />
                   </div>
-                ))}
-              </div>
-            </article>
+
+                  <h3 className="font-display mt-5 text-[22px] leading-snug font-bold tracking-[-0.02em] text-[#0F172A]">
+                    20+ Ans d&apos;Expertise
+                  </h3>
+                  <p className="mt-3 text-[14px] leading-[1.7] text-[#64748B]">
+                    Dirigé par Imad Chenouni, opticien-optométriste : une connaissance directe du
+                    terrain dédiée exclusivement aux opticiens et optométristes.
+                  </p>
+                </div>
+
+                <p className="mt-6 border-t border-slate-200/90 pt-4 text-[13px] font-semibold text-[#264065]">
+                  Imad Chenouni · Direction Opticien
+                </p>
+              </article>
+
+              {/* BENTO BOX 4 (col-span-2): Prix Dégressifs Transparents */}
+              <article
+                data-bento-item
+                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-8 transition-all duration-300 hover:scale-[1.01] hover:border-[#10B981] md:col-span-2 lg:p-10"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="inline-flex size-11 items-center justify-center rounded-xl bg-[#E6F4F1] text-[#264065]">
+                      <TrendingDown className="size-5" strokeWidth={1.5} aria-hidden="true" />
+                    </div>
+                    <Link
+                      href="/catalogue-pro"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-slate-200 bg-[#FAF9F6] px-4 text-xs font-semibold text-[#264065] transition-colors hover:border-[#264065]"
+                    >
+                      <span>Explorer les 32 références</span>
+                      <ArrowUpRight className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                    </Link>
+                  </div>
+
+                  <h3 className="font-display mt-7 text-[24px] leading-tight font-bold tracking-[-0.02em] text-[#0F172A] lg:text-[28px]">
+                    Prix Dégressifs Transparents
+                  </h3>
+                  <p className="mt-3 max-w-[38rem] text-[15px] leading-[1.7] text-[#64748B]">
+                    Grille tarifaire B2B confidentielle pour préserver vos marges en magasin, avec
+                    remises par palier dès 10 boîtes et conditions dédiées aux volumes récurrents.
+                  </p>
+                </div>
+
+                <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  {PRICING_TIERS.map((item) => (
+                    <div
+                      key={item.tier}
+                      className="rounded-xl border border-slate-200/90 bg-[#FAF9F6] p-4"
+                    >
+                      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#10B981]">
+                        {item.tier}
+                      </p>
+                      <p className="mt-1.5 text-sm font-bold text-[#0F172A]">{item.volume}</p>
+                      <p className="mt-1 text-xs leading-5 text-[#64748B]">{item.detail}</p>
+                    </div>
+                  ))}
+                </div>
+              </article>
+            </div>
           </div>
         </section>
 
-        {/* 4. BRAND SHOWCASE — MINIMALIST GRAYSCALE ARCHITECTURAL GRID */}
+        {/* 3. BRAND SHOWCASE — MINIMALIST GRAYSCALE ARCHITECTURAL GRID */}
         <section
           ref={brandsRef}
           id="marques"
@@ -793,7 +798,7 @@ export function HomeLandingClient() {
               </div>
               <Link
                 href="/catalogue-pro"
-                className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#0F172A] transition-colors hover:text-[#10B981]"
+                className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#264065] transition-colors hover:text-[#10B981]"
               >
                 <span>Consulter le catalogue complet (32 références)</span>
                 <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
@@ -803,7 +808,7 @@ export function HomeLandingClient() {
             {/* Exclusive Brands Band */}
             <div className="mt-14">
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0F172A]">
+                <h3 className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#264065]">
                   <Sparkles
                     className="size-3.5 text-[#10B981]"
                     strokeWidth={1.75}
@@ -825,7 +830,7 @@ export function HomeLandingClient() {
                     key={brand.slug}
                     href={`/catalogue-pro?marque=${encodeURIComponent(brand.slug)}`}
                     data-brand-cell
-                    className="group relative flex min-h-[176px] flex-col justify-between bg-[#FAFAFA] p-7 transition-colors duration-300 hover:bg-white"
+                    className="group relative flex min-h-[176px] flex-col justify-between bg-[#FAF9F6] p-7 transition-colors duration-300 hover:bg-white"
                   >
                     <div className="flex items-center justify-between">
                       <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400 transition-colors duration-300 group-hover:text-[#10B981]">
@@ -841,7 +846,7 @@ export function HomeLandingClient() {
 
                     <div className="my-5">
                       <span
-                        className={`font-display block text-[22px] leading-tight text-slate-400 grayscale transition-all duration-300 group-hover:text-[#0F172A] group-hover:grayscale-0 ${
+                        className={`font-display block text-[22px] leading-tight text-slate-400 grayscale transition-all duration-300 group-hover:text-[#264065] group-hover:grayscale-0 ${
                           BRAND_WORDMARK_STYLES[brand.slug] ?? "font-bold"
                         }`}
                       >
@@ -877,10 +882,10 @@ export function HomeLandingClient() {
                     key={brand.slug}
                     href={`/catalogue-pro?marque=${encodeURIComponent(brand.slug)}`}
                     data-brand-cell
-                    className="group flex min-h-[144px] flex-col justify-between bg-white p-6 transition-colors duration-300 hover:bg-[#FAFAFA]"
+                    className="group flex min-h-[144px] flex-col justify-between bg-white p-6 transition-colors duration-300 hover:bg-[#FAF9F6]"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-slate-400 transition-colors duration-300 group-hover:text-[#0F172A]">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-slate-400 transition-colors duration-300 group-hover:text-[#264065]">
                         Partenaire
                       </span>
                       <ArrowUpRight
@@ -891,7 +896,7 @@ export function HomeLandingClient() {
                     </div>
 
                     <span
-                      className={`font-display my-3 block text-[20px] leading-tight text-slate-400 grayscale transition-all duration-300 group-hover:text-[#0F172A] group-hover:grayscale-0 ${
+                      className={`font-display my-3 block text-[20px] leading-tight text-slate-400 grayscale transition-all duration-300 group-hover:text-[#264065] group-hover:grayscale-0 ${
                         BRAND_WORDMARK_STYLES[brand.slug] ?? "font-semibold"
                       }`}
                     >
@@ -902,24 +907,23 @@ export function HomeLandingClient() {
                   </Link>
                 ))}
 
-                {/* Architectural 8th cell linking to full catalogue */}
                 <Link
                   href="/catalogue-pro"
                   data-brand-cell
-                  className="group flex min-h-[144px] flex-col justify-between bg-[#0F172A] p-6 text-white transition-colors duration-300 hover:bg-slate-900"
+                  className="group flex min-h-[144px] flex-col justify-between bg-[#264065] p-6 text-white transition-colors duration-300 hover:bg-[#1E3454]"
                 >
-                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#10B981]">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A9D6CD]">
                     CATALOGUE PRO
                   </span>
                   <span className="font-display my-3 inline-flex items-center gap-2 text-[18px] font-semibold">
                     <span>Toutes les fiches</span>
                     <ArrowRight
-                      className="size-4 text-[#10B981] transition-transform duration-300 group-hover:translate-x-1"
+                      className="size-4 text-[#A9D6CD] transition-transform duration-300 group-hover:translate-x-1"
                       strokeWidth={1.75}
                       aria-hidden="true"
                     />
                   </span>
-                  <p className="text-xs leading-5 text-slate-400">
+                  <p className="text-xs leading-5 text-slate-300">
                     Paramètres techniques complets &amp; devis WhatsApp
                   </p>
                 </Link>
@@ -928,23 +932,30 @@ export function HomeLandingClient() {
           </div>
         </section>
 
-        {/* 5. HOW TO ORDER — STAGGERED CASCADE */}
+        {/* 4. HOW TO ORDER — STAGGERED CASCADE */}
         <section
           ref={stepsRef}
           id="etapes"
           aria-labelledby="steps-title"
           className="scroll-mt-20 mx-auto w-full max-w-[1200px] px-6 py-24 lg:py-32"
         >
-          <div className="max-w-[38rem]">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#10B981]">
-              PROCESSUS DE COMMANDE
-            </p>
-            <h2
-              id="steps-title"
-              className="font-display mt-3 text-[30px] leading-[1.12] font-bold tracking-[-0.025em] text-[#0F172A] lg:text-[40px]"
-            >
-              Comment commander chez WordOptique
-            </h2>
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="max-w-[38rem]">
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#10B981]">
+                PROCESSUS DE COMMANDE
+              </p>
+              <h2
+                id="steps-title"
+                className="font-display mt-3 text-[30px] leading-[1.12] font-bold tracking-[-0.025em] text-[#0F172A] lg:text-[40px]"
+              >
+                Comment commander chez WordOptique
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#64748B]">
+              <Clock className="size-4 text-[#10B981]" strokeWidth={1.75} aria-hidden="true" />
+              <span>Interlocuteur dédié : Imad · Lun–Ven, 9h–18h</span>
+            </div>
           </div>
 
           <ol className="mt-14 grid grid-cols-1 gap-8 md:grid-cols-3 lg:gap-10">
@@ -958,10 +969,10 @@ export function HomeLandingClient() {
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="font-display text-[42px] leading-none font-bold tracking-[-0.04em] text-slate-200">
+                      <span className="font-display text-[42px] leading-none font-bold tracking-[-0.04em] text-[#A9D6CD]">
                         {step.index}
                       </span>
-                      <div className="inline-flex size-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-[#0F172A]">
+                      <div className="inline-flex size-10 items-center justify-center rounded-full bg-[#E6F4F1] text-[#264065]">
                         <Icon className="size-4" strokeWidth={1.5} aria-hidden="true" />
                       </div>
                     </div>
@@ -987,97 +998,28 @@ export function HomeLandingClient() {
               href={WHATSAPP_LINKS.howToOrder}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-[#10B981] px-6 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#059669]"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#10B981] px-7 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#059669]"
             >
               <MessageCircle className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>Passer une commande sur WhatsApp</span>
             </a>
-            <span className="text-xs text-[#64748B]">{WHATSAPP_MICRO_COPY}</span>
-          </div>
-        </section>
-
-        {/* 6. TRUST / TESTIMONIAL WITH SUBTLE WATERMARK */}
-        <section
-          ref={trustRef}
-          aria-labelledby="trust-title"
-          className="border-y border-slate-200 bg-white py-24 lg:py-32"
-        >
-          <div className="mx-auto w-full max-w-[1200px] px-6">
-            <div
-              data-section-reveal
-              className="relative overflow-hidden rounded-2xl border border-slate-200 bg-[#FAFAFA] px-7 py-12 sm:px-12 lg:px-16 lg:py-16"
+            <a
+              href={CONTACT_PHONE_HREF}
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-6 text-sm font-semibold text-[#264065] transition-colors hover:border-[#264065]"
             >
-              {/* Subtle large quotation mark watermark */}
-              <span
-                aria-hidden="true"
-                className="font-display pointer-events-none absolute -top-10 left-6 select-none text-[220px] leading-none font-bold text-[#0F172A]/[0.04] lg:left-10 lg:text-[300px]"
-              >
-                &ldquo;
-              </span>
-
-              <div className="relative z-10 max-w-[48rem]">
-                <p
-                  id="trust-title"
-                  className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#10B981]"
-                >
-                  RETOUR OPTICIEN PARTENAIRE
-                </p>
-
-                <blockquote className="font-display mt-6 text-[24px] leading-[1.35] font-semibold tracking-[-0.02em] text-[#0F172A] sm:text-[30px] lg:text-[34px]">
-                  « J&apos;ai réduit mon stock dormant de 30% en commandant en flux tendu. La
-                  livraison est fiable, c&apos;est ce qui compte. »
-                </blockquote>
-
-                <div className="mt-8 flex flex-col justify-between gap-6 border-t border-slate-200 pt-7 sm:flex-row sm:items-center">
-                  <div>
-                    <p className="text-base font-bold text-[#0F172A]">Karim B.</p>
-                    <p className="text-sm text-[#64748B]">Opticien indépendant · Rabat</p>
-                  </div>
-
-                  {/* Direct Human Interlocutor Strip */}
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="inline-flex items-center gap-2 text-xs font-medium text-[#64748B]">
-                      <Clock
-                        className="size-3.5 text-[#10B981]"
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                      />
-                      Imad · Lun–Ven, 9h–18h
-                    </span>
-                    <a
-                      href={CONTACT_PHONE_HREF}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-[#0F172A] transition-colors hover:border-[#0F172A]"
-                    >
-                      <Phone
-                        className="size-3.5 text-[#64748B]"
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                      />
-                      <span>{CONTACT_PHONE_DISPLAY}</span>
-                    </a>
-                    <a
-                      href={WHATSAPP_LINKS.contact}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#10B981] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#059669]"
-                    >
-                      <MessageCircle className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                      <span>WhatsApp</span>
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
+              <Phone className="size-4 text-[#64748B]" strokeWidth={1.75} aria-hidden="true" />
+              <span>{CONTACT_PHONE_DISPLAY}</span>
+            </a>
           </div>
         </section>
 
-        {/* 7. FAQ SECTION */}
+        {/* 5. FAQ SECTION */}
         <section
           ref={faqRef}
           aria-labelledby="faq-title"
-          className="mx-auto w-full max-w-[1200px] px-6 py-24 lg:py-28"
+          className="border-t border-slate-200 bg-white py-24 lg:py-28"
         >
-          <div data-section-reveal className="mx-auto max-w-[800px]">
+          <div data-section-reveal className="mx-auto max-w-[800px] px-6">
             <p className="text-center font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#10B981]">
               QUESTIONS FRÉQUENTES
             </p>
@@ -1100,14 +1042,14 @@ export function HomeLandingClient() {
                   href={WHATSAPP_LINKS.faq}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#10B981] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#059669]"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#10B981] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#059669]"
                 >
                   <MessageCircle className="size-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>Ouvrir WhatsApp</span>
                 </a>
                 <a
                   href={CONTACT_PHONE_HREF}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-5 text-sm font-semibold text-[#0F172A] transition-colors hover:border-[#0F172A]"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-6 text-sm font-semibold text-[#264065] transition-colors hover:border-[#264065]"
                 >
                   <span>Appeler le {CONTACT_PHONE_DISPLAY}</span>
                 </a>
@@ -1116,11 +1058,11 @@ export function HomeLandingClient() {
           </div>
         </section>
 
-        {/* 8. FINAL CTA BAND */}
-        <section aria-labelledby="final-cta-title" className="bg-[#0F172A] px-6 py-24 text-white">
+        {/* 6. FINAL CTA BAND */}
+        <section aria-labelledby="final-cta-title" className="bg-[#264065] px-6 py-24 text-white">
           <div className="mx-auto flex w-full max-w-[1200px] flex-col items-start justify-between gap-10 lg:flex-row lg:items-center">
             <div className="max-w-[38rem]">
-              <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#10B981]">
+              <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#A9D6CD]">
                 <PackageCheck className="size-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>OUVERTURE DE COMPTE PROFESSIONNEL</span>
               </p>
@@ -1130,7 +1072,7 @@ export function HomeLandingClient() {
               >
                 Prêt à sécuriser votre stock de lentilles ?
               </h2>
-              <p className="mt-4 text-base leading-[1.7] text-slate-300">
+              <p className="mt-4 text-base leading-[1.7] text-slate-200">
                 Recevez le catalogue professionnel complet et les tarifs dégressifs directement sur
                 WhatsApp. Réponse sous 24h ouvrées.
               </p>
@@ -1141,7 +1083,7 @@ export function HomeLandingClient() {
                 href={WHATSAPP_LINKS.finalCta}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-lg bg-[#10B981] px-7 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#059669]"
+                className="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-[#10B981] px-8 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#059669]"
               >
                 <MessageCircle
                   className="size-[18px] shrink-0"
@@ -1152,7 +1094,7 @@ export function HomeLandingClient() {
               </a>
               <a
                 href={CONTACT_PHONE_HREF}
-                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/5 px-6 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-white/10"
+                className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-white/20"
               >
                 <Phone className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <span>{CONTACT_PHONE_DISPLAY}</span>
@@ -1162,7 +1104,7 @@ export function HomeLandingClient() {
         </section>
       </main>
 
-      {/* 9. GSAP STICKY BOTTOM CTA BAR (MOBILE, APPEARS AFTER HERO) */}
+      {/* 7. GSAP STICKY BOTTOM CTA BAR (MOBILE, APPEARS AFTER HERO) */}
       <div
         ref={stickyBarRef}
         role="region"
@@ -1173,7 +1115,7 @@ export function HomeLandingClient() {
           <a
             href={CONTACT_PHONE_HREF}
             aria-label="Appeler WordOptique"
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white text-[14px] font-semibold text-[#0F172A] transition-colors hover:border-[#0F172A]"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-slate-200 bg-white text-[14px] font-semibold text-[#264065] transition-colors hover:border-[#264065]"
           >
             <Phone
               className="size-4 shrink-0 text-[#64748B]"
@@ -1187,7 +1129,7 @@ export function HomeLandingClient() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Contacter WordOptique sur WhatsApp"
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-[#10B981] text-[14px] font-semibold text-white transition-colors hover:bg-[#059669]"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#10B981] text-[14px] font-semibold text-white transition-colors hover:bg-[#059669]"
           >
             <MessageCircle className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>WhatsApp Pro</span>

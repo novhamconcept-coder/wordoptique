@@ -180,7 +180,6 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
 
     const headerEl = headerLogo?.closest("header");
     expect(headerEl?.className).toContain("fixed");
-    expect(headerEl?.className).toContain("bg-white");
     expect(headerEl?.className).toContain("shadow-");
     expect(headerEl?.textContent).not.toContain(WHATSAPP_MICRO_COPY);
 
@@ -211,24 +210,22 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
     expect(screen.queryByText("Catalogue pro")).not.toBeInTheDocument();
   });
 
-  it("renders Awwwards-grade GSAP landing page with Bento Grid, animated stats, grayscale brand showcase, testimonial, and mobile sticky CTA", async () => {
+  it("renders split-tone editorial Hero with optical portrait, floating glass quotes, 3-stat card, Bento Grid, grayscale brand showcase, and mobile sticky CTA", async () => {
     const { container } = render(<WordOptiqueHome />);
 
     const heroImg = await screen.findByAltText(
-      "Stock de boîtes de lentilles de contact et blisters stériles WordOptique",
+      "Portrait éditorial optique WordOptique — confort visuel et lentilles de contact",
     );
-    expect(heroImg).toHaveAttribute("src", "/hero-distribution.png");
+    expect(heroImg).toHaveAttribute("src", "/hero-optical-portrait.png");
     expect(container.querySelector("#hero-section")).not.toBeNull();
     expect(container.querySelectorAll("[data-hero-line]").length).toBe(3);
-
-    expect(screen.getByText("Stock réel à Fès · Expédition sous 24h au Maroc")).toBeInTheDocument();
 
     const heroHeading = container.querySelector("h1");
     expect(heroHeading?.textContent?.replace(/\s+/g, " ").trim()).toBe(
       "Distributeur B2B de lentilles de contact au Maroc",
     );
     expect(heroHeading?.className).toContain("font-display");
-    expect(heroHeading?.className).toContain("text-[#0F172A]");
+    expect(heroHeading?.className).toContain("text-[#264065]");
     expect(
       screen.getByText("Marques officielles, stock réel à Fès, traçabilité réglementaire."),
     ).toBeInTheDocument();
@@ -237,18 +234,23 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
       "href",
       "https://wa.me/212679613653?text=Bonjour,%20je%20suis%20professionnel%20de%20l'optique.%20Je%20souhaite%20recevoir%20le%20catalogue%20et%20les%20tarifs.",
     );
+    expect(heroCtaLink?.className).toContain("rounded-full");
 
-    // Animated stats counters
+    // Floating 3-stat card with GSAP counters
     expect(container.querySelector('[data-counter="20"]')).not.toBeNull();
     expect(container.querySelector('[data-counter="31"]')).not.toBeNull();
-    expect(container.querySelector('[data-counter="24"]')).not.toBeNull();
-    expect(container.querySelector('[data-counter="48"]')).not.toBeNull();
     expect(container.querySelector('[data-counter="100"]')).not.toBeNull();
     expect(container.querySelector('[data-bento-counter="20"]')).not.toBeNull();
-    expect(screen.getByText("Ans d'expertise")).toBeInTheDocument();
-    expect(screen.getByText("Références en stock")).toBeInTheDocument();
-    expect(screen.getByText("Livraison 24–48h")).toBeInTheDocument();
-    expect(screen.getByText("Traçabilité des lots")).toBeInTheDocument();
+
+    // Floating translucent glass testimonial cards on right side of hero
+    const heroQuotes = Array.from(container.querySelectorAll("[data-hero-quote]"));
+    expect(heroQuotes).toHaveLength(2);
+    heroQuotes.forEach((card) => {
+      expect(card.className).toContain("backdrop-blur-md");
+    });
+    expect(screen.getByText(/Karim B\./)).toBeInTheDocument();
+    expect(screen.getByText(/stock dormant de 30%/)).toBeInTheDocument();
+    expect(screen.getByText(/Nadia M\./)).toBeInTheDocument();
 
     // Asymmetrical Bento Grid (md:grid-cols-3 md:grid-rows-2 + hover:scale-[1.01] hover:border-[#10B981])
     const bentoItems = Array.from(container.querySelectorAll("[data-bento-item]"));
@@ -298,10 +300,6 @@ describe("Header & Footer navigation + WhatsApp standardization", () => {
 
     // Staggered How to Order steps
     expect(container.querySelectorAll("[data-step-item]").length).toBe(3);
-
-    // Testimonial with optician quote
-    expect(screen.getByText(/Karim B\./)).toBeInTheDocument();
-    expect(screen.getByText(/stock dormant de 30%/)).toBeInTheDocument();
 
     // GSAP Mobile Sticky Bottom CTA bar with glassmorphism & emerald CTA
     const stickyRegion = container.querySelector('[role="region"][aria-label="Actions rapides"]');

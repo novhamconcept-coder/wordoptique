@@ -216,10 +216,12 @@ export function StickyMobileActionBar() {
 }
 
 export function SiteHeader() {
+  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [zonesOpen, setZonesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const zonesRef = useRef<HTMLDivElement>(null);
+  const isHomeAtTop = pathname === "/" && !scrolled && !menuOpen;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 4);
@@ -258,8 +260,10 @@ export function SiteHeader() {
   return (
     <>
       <header
-        className={`fixed top-0 right-0 left-0 z-50 w-full border-b border-slate-200/90 bg-white/85 backdrop-blur-md transition-shadow duration-200 ${
-          scrolled ? "shadow-xs" : "shadow-none"
+        className={`fixed top-0 right-0 left-0 z-50 w-full transition-all duration-300 ${
+          isHomeAtTop
+            ? "border-b border-transparent bg-transparent shadow-none"
+            : "border-b border-slate-200/90 bg-white/88 shadow-xs backdrop-blur-md"
         }`}
       >
         <div className="mx-auto flex h-20 w-full max-w-[1200px] items-center justify-between px-6">
